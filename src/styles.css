@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+
+/*
+ * Contrato de color. Cada variable genera sus utilidades de Tailwind
+ * (bg-primary, text-muted...). Las paletas de abajo solo cambian los valores.
+ */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-primary: #241a66;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #3b2db0;
+  --color-accent-contrast: #ffffff;
+  --color-bg: #f0eefb;
+  --color-surface: #ffffff;
+  --color-text: #17122f;
+  --color-muted: #5d5779;
+}
+
+@layer base {
+  [data-theme='cafe-artesanal'] {
+    --color-primary: #4a2c1d;
+    --color-primary-contrast: #ffffff;
+    --color-accent: #a05407;
+    --color-accent-contrast: #ffffff;
+    --color-bg: #f1e4d6;
+    --color-surface: #fffdfa;
+    --color-text: #2b1a11;
+    --color-muted: #6e5747;
+  }
+
+  [data-theme='azul-moderno'] {
+    --color-primary: #163a80;
+    --color-primary-contrast: #ffffff;
+    --color-accent: #1a5fe6;
+    --color-accent-contrast: #ffffff;
+    --color-bg: #e4ebf6;
+    --color-surface: #ffffff;
+    --color-text: #121c2e;
+    --color-muted: #515e75;
+  }
+
+  [data-theme='verde-fresco'] {
+    --color-primary: #12523a;
+    --color-primary-contrast: #ffffff;
+    --color-accent: #0a7a4a;
+    --color-accent-contrast: #ffffff;
+    --color-bg: #def1e6;
+    --color-surface: #ffffff;
+    --color-text: #10251b;
+    --color-muted: #48645a;
+  }
+
+  [data-theme='terracota'] {
+    --color-primary: #8a3a20;
+    --color-primary-contrast: #ffffff;
+    --color-accent: #b04722;
+    --color-accent-contrast: #ffffff;
+    --color-bg: #f6e6de;
+    --color-surface: #ffffff;
+    --color-text: #2f1a13;
+    --color-muted: #74554a;
+  }
+
+  [data-theme='coral-vibrante'] {
+    --color-primary: #b92f45;
+    --color-primary-contrast: #ffffff;
+    --color-accent: #ff7a66;
+    --color-accent-contrast: #2e1015;
+    --color-bg: #fff0ec;
+    --color-surface: #ffffff;
+    --color-text: #30161a;
+    --color-muted: #775357;
+  }
+
+  [data-theme='elegante-oscuro'] {
+    color-scheme: dark;
+    --color-primary: #0c0c0e;
+    --color-primary-contrast: #f0e2bd;
+    --color-accent: #d9b968;
+    --color-accent-contrast: #1a1710;
+    --color-bg: #19191c;
+    --color-surface: #26262b;
+    --color-text: #f3efe6;
+    --color-muted: #b3aea3;
+  }
+
+  body {
+    @apply min-h-dvh bg-bg text-text antialiased;
+  }
+}
