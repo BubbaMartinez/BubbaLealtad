@@ -56,4 +56,5 @@ values ('cafe-nube', 'Café Nube', 'Tostamos aquí mismo', 'cafe-artesanal', 8, 
 - [Arquitectura y decisiones](docs/01-arquitectura.md)
 - [Base de datos y seguridad](docs/02-base-de-datos.md)
 - [Bitácora](docs/03-bitacora.md)
+- [Publicación en Cloudflare](docs/05-publicacion.md)
 - [Inicio de sesión: configuración de correo y Google](docs/04-inicio-de-sesion.md)

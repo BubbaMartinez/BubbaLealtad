@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Debe coincidir con el nombre del proyecto en Cloudflare.
+  "name": "lealtad",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./dist/loyalty-pwa/browser",
+    // Rutas como /mi-cafe no son archivos: se responde con index.html.
+    "not_found_handling": "single-page-application",
+  },
+}
