@@ -19,7 +19,7 @@ src/app/
 │   ├── config/      paletas disponibles
 │   ├── models/      tipos de datos (camelCase)
 │   ├── resolvers/   carga el negocio de /:slug antes de mostrar la página
-│   └── services/    Supabase, negocio actual, tema
+│   └── services/    Supabase, sesión, negocio actual, tema
 ├── features/        una carpeta por pantalla
 └── shared/          piezas reutilizables
 supabase/

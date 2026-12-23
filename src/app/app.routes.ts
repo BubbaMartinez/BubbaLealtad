@@ -9,6 +9,11 @@ import { StatusPage } from './shared/components/status-page';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Home, title: 'Lealtad' },
   {
+    path: 'login',
+    title: 'Entrar',
+    loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+  },
+  {
     path: 'negocio/no-encontrado',
     component: StatusPage,
     title: 'Negocio no encontrado',

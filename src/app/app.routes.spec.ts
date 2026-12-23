@@ -24,7 +24,11 @@ const row = {
 /** Abre una ruta con una respuesta simulada de Supabase. */
 async function open(url: string, response: { data: unknown; error: unknown }, isConfigured = true) {
   const eq = vi.fn(() => ({ maybeSingle: async () => response }));
-  const client = { from: () => ({ select: () => ({ eq }) }) };
+  const auth = {
+    onAuthStateChange: (listener: (event: string, session: null) => void) =>
+      listener('INITIAL_SESSION', null),
+  };
+  const client = { auth, from: () => ({ select: () => ({ eq }) }) };
   TestBed.configureTestingModule({
     providers: [
       provideRouter(routes, withComponentInputBinding()),
