@@ -19,7 +19,7 @@ src/app/
 │   ├── config/      paletas disponibles
 │   ├── models/      tipos de datos (camelCase)
 │   ├── resolvers/   carga el negocio de /:slug antes de mostrar la página
-│   └── services/    Supabase, negocio actual, tema
+│   └── services/    Supabase, sesión, negocio actual, tema
 ├── features/        una carpeta por pantalla
 └── shared/          piezas reutilizables
 supabase/
@@ -48,8 +48,9 @@ Los colores están en `src/styles.css`. Cada variable es también una clase de T
 | `environment.development.ts` en vez de `.prod` | Es la convención actual de Angular: `environment.ts` es producción.                                                                                                     |
 | Variable extra `--color-accent-contrast`       | El texto blanco no se lee sobre el coral. Cada paleta define qué color va encima de su acento.                                                                          |
 | Los saldos no se guardan en caché              | El Service Worker solo guarda la app, no las respuestas de Supabase. La estrategia `freshness` mostraría un saldo viejo con red lenta, y en caja eso causa discusiones. |
+| Cloudflare Workers en vez de Pages             | Cloudflare ya recomienda Workers para proyectos nuevos conectados a GitHub. También es gratis y la configuración queda en el repositorio.                               |
 | Librerías de QR y compresión aún no incluidas  | `html5-qrcode`, `qrcode` y `browser-image-compression` se instalan con la pantalla que las usa.                                                                         |
 
-## Publicación (paso 5, pendiente)
+## Publicación
 
-En Cloudflare Pages: comando `npm run build`, carpeta `dist/loyalty-pwa/browser`. Pages devuelve `index.html` en rutas como `/mi-cafe` mientras no exista un `404.html`, así que recargar la página funciona sin configuración extra.
+La app se publica en Cloudflare cada vez que cambia `main`. La configuración está en `wrangler.jsonc` y los pasos en [05-publicacion.md](05-publicacion.md).

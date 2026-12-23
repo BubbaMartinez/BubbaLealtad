@@ -89,3 +89,19 @@
     @apply min-h-dvh bg-bg text-text antialiased;
   }
 }
+
+@utility btn {
+  @apply inline-flex min-h-13 w-full items-center justify-center rounded-xl px-5 py-2.5 text-center font-bold disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply bg-accent text-accent-contrast;
+}
+
+@utility btn-quiet {
+  @apply border border-muted text-text;
+}
+
+@utility field {
+  @apply min-h-13 w-full rounded-xl border border-muted bg-surface px-3.5 py-2.5 font-normal text-text;
+}

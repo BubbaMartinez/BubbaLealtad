@@ -2,7 +2,7 @@
 
 Aplicación de lealtad para negocios a cero costo. Una sola app web instalable (PWA) para muchos negocios pequeños: cada uno tiene su liga (`/mi-cafe`), su marca, su tarjeta de sellos y sus promociones, y ninguno puede ver los datos de otro.
 
-**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Todavía no hay inicio de sesión ni pantallas de sellos.
+**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Ya se puede entrar con correo o Google (requiere [configuración](docs/04-inicio-de-sesion.md)). Todavía no hay pantallas de sellos.
 
 ## Qué necesitas
 
@@ -56,3 +56,5 @@ values ('cafe-nube', 'Café Nube', 'Tostamos aquí mismo', 'cafe-artesanal', 8, 
 - [Arquitectura y decisiones](docs/01-arquitectura.md)
 - [Base de datos y seguridad](docs/02-base-de-datos.md)
 - [Bitácora](docs/03-bitacora.md)
+- [Publicación en Cloudflare](docs/05-publicacion.md)
+- [Inicio de sesión: configuración de correo y Google](docs/04-inicio-de-sesion.md)
