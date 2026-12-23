@@ -2,7 +2,7 @@
 
 Aplicación de lealtad para negocios a cero costo. Una sola app web instalable (PWA) para muchos negocios pequeños: cada uno tiene su liga (`/mi-cafe`), su marca, su tarjeta de sellos y sus promociones, y ninguno puede ver los datos de otro.
 
-**Estado:** la base está lista (pasos 1 a 4 de la guía), falta conectarla a un proyecto de Supabase. Todavía no hay inicio de sesión ni pantallas de sellos.
+**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Todavía no hay inicio de sesión ni pantallas de sellos.
 
 ## Qué necesitas
 
@@ -19,7 +19,7 @@ npm install
 npm start
 ```
 
-Abre <http://localhost:4200>. Verás un aviso de que falta conectar Supabase.
+Abre <http://localhost:4200>. Verás la portada de la app.
 
 ## Conectar Supabase (una sola vez)
 
@@ -30,7 +30,7 @@ Abre <http://localhost:4200>. Verás un aviso de que falta conectar Supabase.
    3. `20261223000003_rpc_functions.sql`
    4. `20261223000004_storage.sql`
 3. En el mismo editor ejecuta `supabase/tests/matriz_rls.sql`. Debe terminar con una tabla donde todo dice `OK`. Borra sus propios datos de prueba.
-4. En la configuración de API del proyecto copia la **URL** y la llave pública (**anon** o **publishable**) en `src/environments/environment.ts` y `src/environments/environment.development.ts`.
+4. Si usas otro proyecto de Supabase, en su configuración de API copia la **URL** y la llave pública (**anon** o **publishable**) en `src/environments/environment.ts` y `src/environments/environment.development.ts`.
 
 > La llave `service_role` (o `secret`) nunca va en este repositorio ni en la app: se salta toda la seguridad.
 
