@@ -192,6 +192,12 @@ begin
     'select plan_expires_at from public.businesses', 'rechazado');
   perform pg_temp.prueba('Dueño A cambia su paleta', dueno_a,
     format($q$update public.businesses set theme_palette_id = 'terracota' where id = %L$q$, neg_a), '1 filas');
+  perform pg_temp.prueba('Dueño A guarda su marca, premio y datos', dueno_a,
+    format($q$update public.businesses set name = 'A', slogan = 'Hola', opening_hours = 'L a V',
+      logo_url = 'https://example.com/logo.webp', whatsapp_link = 'https://wa.me/525512345678',
+      location_url = 'https://maps.app.goo.gl/x', theme_palette_id = 'terracota',
+      stamps_required = stamps_required, reward_title = reward_title, reward_description = 'Uno'
+      where id = %L returning id$q$, neg_a), '1 filas');
   perform pg_temp.prueba('Dueño B no cambia la marca de A', dueno_b,
     format($q$update public.businesses set name = 'Hackeado' where id = %L$q$, neg_a), '0 filas');
   perform pg_temp.prueba('Dueño A no cambia su plan', dueno_a,

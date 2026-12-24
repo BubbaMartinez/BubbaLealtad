@@ -32,6 +32,7 @@ interface MembershipRow {
     id: string;
     slug: string;
     name: string;
+    logo_url: string | null;
     theme_palette_id: ThemePaletteId;
     stamps_required: number;
   };
@@ -95,7 +96,7 @@ export class LoyaltyService {
     const { data, error } = await this.supabase.client
       .from('business_memberships')
       .select(
-        'role, businesses(id, slug, name, theme_palette_id, stamps_required, ' +
+        'role, businesses(id, slug, name, logo_url, theme_palette_id, stamps_required, ' +
           'loyalty_cards(current_stamps), rewards(id, reward_title, redeem_code))',
       )
       .eq('user_id', userId)
@@ -114,6 +115,7 @@ export class LoyaltyService {
           id: row.id,
           slug: row.slug,
           name: row.name,
+          logoUrl: row.logo_url,
           themePaletteId: row.theme_palette_id,
           stampsRequired: row.stamps_required,
         },

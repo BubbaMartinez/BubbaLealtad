@@ -3,10 +3,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { LoyaltyService } from '../../core/services/loyalty.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { BusinessLogo } from '../../shared/components/business-logo';
 
 /** "Mis tarjetas" (RF-02) y, para dueños y cajeros, la entrada a su negocio. */
 @Component({
-  imports: [RouterLink],
+  imports: [BusinessLogo, RouterLink],
   selector: 'app-wallet',
   templateUrl: './wallet.html',
 })

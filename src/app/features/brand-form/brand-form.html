@@ -1,0 +1,218 @@
+<!-- El encabezado es la vista previa: se ve igual que en la tarjeta del cliente. -->
+<header class="bg-primary px-6 pt-4 pb-6 text-primary-contrast">
+  <div class="mx-auto max-w-md">
+    <a routerLink="/wallet" class="inline-block py-2 font-semibold underline">Inicio</a>
+    <div class="mt-2 flex items-center gap-4">
+      <app-business-logo [url]="logoPreview()" class="size-20" />
+      <div class="min-w-0">
+        <p class="text-2xl font-bold text-balance break-words">{{ form().name }}</p>
+        <p class="mt-1 break-words empty:hidden">{{ form().slogan }}</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto grid max-w-md gap-6 p-6">
+  <h1 class="text-3xl font-bold">Marca y datos</h1>
+
+  @if (business().planStatus === 'suspended') {
+    <p class="rounded-2xl border border-muted p-4">
+      <strong>Negocio suspendido.</strong> No puedes cambiar tu marca ni tus datos por ahora.
+    </p>
+  } @else {
+    <form class="grid gap-6" (submit)="submit($event)">
+      <section class="grid gap-3">
+        <h2 class="text-xl font-bold">Logo y colores</h2>
+        @if (cropping(); as image) {
+          <app-logo-cropper
+            [image]="image"
+            (cropped)="useCrop($event)"
+            (canceled)="cropping.set(null)"
+          />
+        } @else {
+          <label class="btn btn-quiet cursor-pointer has-focus-visible:outline-2">
+            {{ logoPreview() ? 'Cambiar logo' : 'Subir logo' }}
+            <input
+              #file
+              class="sr-only"
+              type="file"
+              accept="image/*"
+              [disabled]="preparing() || busy()"
+              (change)="chooseLogo(file)"
+            />
+          </label>
+          @if (logoPreview()) {
+            <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="clearLogo()">
+              Quitar logo
+            </button>
+          }
+        }
+        <p role="status" class="text-muted empty:hidden">
+          {{ preparing() ? 'Preparando el logo…' : '' }}
+        </p>
+        <app-palette-picker
+          [selected]="form().themePaletteId"
+          (picked)="set({ themePaletteId: $event })"
+        />
+      </section>
+
+      <section class="grid gap-4 border-t border-muted/40 pt-6">
+        <h2 class="text-xl font-bold">Tarjeta de sellos</h2>
+        <div class="grid gap-1">
+          <label class="grid gap-1 font-semibold">
+            Sellos para ganar el premio
+            <input
+              #stamps
+              class="field"
+              name="stamps"
+              type="number"
+              inputmode="numeric"
+              min="2"
+              max="50"
+              required
+              aria-describedby="stamps-hint"
+              [value]="form().stampsRequired"
+              (input)="set({ stampsRequired: stamps.valueAsNumber })"
+            />
+          </label>
+          <p id="stamps-hint" role="status" class="text-sm text-muted empty:hidden">
+            @if (goalChanged()) {
+              Tus clientes conservan sus sellos. Quien ya alcance la meta nueva gana su premio al
+              recibir su siguiente sello.
+            }
+          </p>
+        </div>
+        <label class="grid gap-1 font-semibold">
+          Premio
+          <input
+            #reward
+            class="field"
+            name="reward"
+            autocomplete="off"
+            maxlength="80"
+            pattern=".*\S.*"
+            title="Escribe el premio"
+            required
+            [value]="form().rewardTitle"
+            (input)="set({ rewardTitle: reward.value })"
+          />
+          <span class="text-sm font-normal text-muted">
+            Los premios que ya ganaron tus clientes no cambian.
+          </span>
+        </label>
+        <label class="grid gap-1 font-semibold">
+          Detalle del premio (opcional)
+          <textarea
+            #description
+            class="field"
+            name="description"
+            rows="2"
+            maxlength="300"
+            [value]="form().rewardDescription"
+            (input)="set({ rewardDescription: description.value })"
+          ></textarea>
+        </label>
+      </section>
+
+      <section class="grid gap-4 border-t border-muted/40 pt-6">
+        <h2 class="text-xl font-bold">Datos públicos</h2>
+        <label class="grid gap-1 font-semibold">
+          Nombre del negocio
+          <input
+            #name
+            class="field"
+            name="name"
+            autocomplete="off"
+            maxlength="80"
+            pattern=".*\S.*"
+            title="Escribe el nombre del negocio"
+            required
+            [value]="form().name"
+            (input)="set({ name: name.value })"
+          />
+          <span class="text-sm font-normal text-muted">
+            Tu liga sigue siendo /{{ business().slug }}, así que tu QR no deja de funcionar.
+          </span>
+        </label>
+        <label class="grid gap-1 font-semibold">
+          Eslogan (opcional)
+          <input
+            #slogan
+            class="field"
+            name="slogan"
+            autocomplete="off"
+            maxlength="120"
+            [value]="form().slogan"
+            (input)="set({ slogan: slogan.value })"
+          />
+        </label>
+        <label class="grid gap-1 font-semibold">
+          Horario (opcional)
+          <textarea
+            #hours
+            class="field"
+            name="hours"
+            rows="2"
+            maxlength="200"
+            placeholder="Lunes a sábado de 8 a 20 h"
+            [value]="form().openingHours"
+            (input)="set({ openingHours: hours.value })"
+          ></textarea>
+        </label>
+        <label class="grid gap-1 font-semibold">
+          WhatsApp (opcional)
+          <input
+            #phone
+            class="field"
+            name="phone"
+            type="tel"
+            autocomplete="off"
+            maxlength="25"
+            [value]="form().phone"
+            (input)="set({ phone: phone.value })"
+          />
+          <span class="text-sm font-normal text-muted">
+            10 dígitos. Si no es de México, empieza con + y la lada del país.
+          </span>
+        </label>
+        <label class="grid gap-1 font-semibold">
+          Ubicación (opcional)
+          <input
+            #place
+            class="field"
+            name="location"
+            autocomplete="off"
+            maxlength="500"
+            [value]="form().location"
+            (input)="set({ location: place.value })"
+          />
+          <span class="text-sm font-normal text-muted">
+            Tu dirección o la liga que comparte Google Maps.
+          </span>
+        </label>
+      </section>
+
+      <div class="grid gap-3">
+        <p role="alert" class="font-semibold empty:hidden">{{ error() }}</p>
+        <button class="btn btn-primary" [disabled]="busy() || preparing() || cropping()">
+          {{ busy() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+        @if (cropping()) {
+          <p class="text-sm text-muted">Termina de recortar el logo para poder guardar.</p>
+        }
+        <div role="status" class="grid gap-3 empty:hidden">
+          @if (saved()) {
+            <p class="rounded-2xl bg-surface p-4">
+              <strong>Cambios guardados.</strong> Si ya imprimiste tu cartel, el QR sigue
+              funcionando, pero el cartel no muestra lo que cambiaste.
+            </p>
+            <a [routerLink]="['/', business().slug]" class="btn btn-quiet">Ver mi tarjeta</a>
+            <a [routerLink]="['/', business().slug, 'qr']" class="btn btn-quiet">
+              Ver el cartel nuevo
+            </a>
+          }
+        </div>
+      </div>
+    </form>
+  }
+</main>

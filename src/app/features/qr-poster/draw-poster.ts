@@ -6,6 +6,7 @@ export interface PosterContent {
   url: string;
   color: string;
   contrast: string;
+  logo: HTMLImageElement | null;
 }
 
 // Proporción A4 vertical: a 150 puntos por pulgada llena la hoja sin verse borroso.
@@ -14,6 +15,8 @@ const HEIGHT = 1754;
 const MARGIN = 100;
 const TEXT_WIDTH = WIDTH - MARGIN * 2;
 const HEADER_HEIGHT = 430;
+const LOGO_TOP = 40;
+const LOGO_SIZE = 220;
 const QR_TOP = 710;
 const QR_SIZE = 830;
 
@@ -35,7 +38,12 @@ export function drawPoster(content: PosterContent): HTMLCanvasElement {
   ctx.fillRect(0, 0, WIDTH, HEADER_HEIGHT);
 
   ctx.fillStyle = content.contrast;
-  drawText(ctx, content.name, { center: HEADER_HEIGHT / 2, height: 330, size: 130 });
+  if (content.logo) {
+    drawLogo(ctx, content.logo);
+    drawText(ctx, content.name, { center: 340, height: 130, size: 90 });
+  } else {
+    drawText(ctx, content.name, { center: HEADER_HEIGHT / 2, height: 330, size: 130 });
+  }
   ctx.fillStyle = content.color;
   drawText(ctx, content.headline, { center: 595, height: 250, size: 84 });
 
@@ -45,6 +53,18 @@ export function drawPoster(content: PosterContent): HTMLCanvasElement {
   drawText(ctx, 'Escanéalo con la cámara de tu celular', { center: 1565, height: 60, size: 46 });
   drawText(ctx, content.url.replace(/^https?:\/\//, ''), { center: 1645, height: 80, size: 38 });
   return canvas;
+}
+
+/** Cuadrado con esquinas redondeadas, igual que en la app. */
+function drawLogo(ctx: CanvasRenderingContext2D, logo: HTMLImageElement): void {
+  const left = (WIDTH - LOGO_SIZE) / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(left, LOGO_TOP, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE / 5);
+  ctx.clip();
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(logo, left, LOGO_TOP, LOGO_SIZE, LOGO_SIZE);
+  ctx.restore();
 }
 
 /** Negro sobre blanco, sin importar la paleta: es lo que mejor leen las cámaras. */
