@@ -1,0 +1,86 @@
+<header class="bg-primary px-6 py-4 text-primary-contrast">
+  <div class="mx-auto max-w-md">
+    <a routerLink="/wallet" class="inline-block py-2 font-semibold underline">Inicio</a>
+    <h1 class="text-2xl font-bold text-balance break-words">
+      Promociones y avisos de {{ business().name }}
+    </h1>
+  </div>
+</header>
+
+<main class="mx-auto grid max-w-md gap-5 p-6">
+  @if (suspended()) {
+    <p class="rounded-2xl border border-muted p-4">
+      <strong>Negocio suspendido.</strong> No puedes publicar ni cambiar nada por ahora. Lo que ya
+      publicaste se conserva.
+    </p>
+  } @else {
+    <a routerLink="nueva" class="btn btn-primary">Publicar</a>
+  }
+  <p role="alert" class="font-semibold empty:hidden">{{ error() }}</p>
+
+  @if (promos.hasValue()) {
+    @for (promo of promos.value(); track promo.id) {
+      <app-promo-card [promo]="promo">
+        <p class="font-semibold">{{ statusText(promo) }}</p>
+        @if (deletingId() === promo.id) {
+          <p>¿Eliminar esta publicación? No se puede deshacer.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="busy()"
+              (click)="remove(promo)"
+            >
+              Sí, eliminar
+            </button>
+            <button
+              type="button"
+              class="btn btn-quiet"
+              [disabled]="busy()"
+              (click)="deletingId.set(null)"
+            >
+              Cancelar
+            </button>
+          </div>
+        } @else {
+          <div class="flex flex-wrap gap-2">
+            @if (!suspended()) {
+              <a [routerLink]="promo.id" class="chip">Editar</a>
+              <button type="button" class="chip" [disabled]="busy()" (click)="toggleActive(promo)">
+                {{ promo.isActive ? 'Pausar' : 'Reanudar' }}
+              </button>
+              <button
+                type="button"
+                class="chip"
+                [disabled]="busy()"
+                (click)="toggleFeatured(promo)"
+              >
+                {{ promo.isFeatured ? 'Quitar destacado' : 'Destacar' }}
+              </button>
+              <button
+                type="button"
+                class="chip"
+                [disabled]="busy()"
+                (click)="deletingId.set(promo.id)"
+              >
+                Eliminar
+              </button>
+            }
+            @if (isVisible(promo)) {
+              <a [href]="shareLink(business(), promo)" target="_blank" rel="noopener" class="chip">
+                Compartir por WhatsApp
+              </a>
+            }
+          </div>
+        }
+      </app-promo-card>
+    } @empty {
+      <p class="text-muted">Aún no publicas nada. Tus clientes lo verán en cuanto lo hagas.</p>
+    }
+  } @else if (promos.error()) {
+    <p role="alert">No pudimos cargar tus publicaciones. Revisa tu conexión a internet.</p>
+    <button type="button" class="btn btn-quiet" (click)="promos.reload()">Reintentar</button>
+  } @else {
+    <p role="status" class="text-muted">Cargando…</p>
+  }
+</main>

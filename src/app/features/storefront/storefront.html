@@ -44,6 +44,21 @@
     </div>
   </section>
 
+  @if (promos.hasValue() && promos.value().length) {
+    <a
+      [routerLink]="['/', business().slug, 'promos']"
+      class="rounded-2xl border border-muted bg-surface p-5"
+    >
+      <span class="font-bold underline">Promociones y avisos</span>
+      <span class="mt-1 block break-words">
+        {{ promos.value()[0].title }}
+        @if (promos.value().length > 1) {
+          <span class="text-muted">y {{ promos.value().length - 1 }} más</span>
+        }
+      </span>
+    </a>
+  }
+
   @if (auth.userId() === null) {
     <a
       routerLink="/login"

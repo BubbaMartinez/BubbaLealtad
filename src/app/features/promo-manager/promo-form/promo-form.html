@@ -1,0 +1,124 @@
+<main class="mx-auto grid max-w-md gap-6 p-6">
+  <a
+    [routerLink]="['/', business().slug, 'admin', 'promos']"
+    class="justify-self-start py-2 font-semibold underline"
+  >
+    Promociones y avisos
+  </a>
+  <h1 class="text-3xl font-bold text-balance">
+    {{ id() ? 'Editar publicación' : 'Nueva publicación' }}
+  </h1>
+
+  @if (business().planStatus === 'suspended') {
+    <p class="rounded-2xl border border-muted p-4">
+      <strong>Negocio suspendido.</strong> No puedes publicar ni cambiar nada por ahora.
+    </p>
+  } @else if (saved.error()) {
+    <p role="alert">No pudimos cargar la publicación. Revisa tu conexión a internet.</p>
+    <button type="button" class="btn btn-quiet" (click)="saved.reload()">Reintentar</button>
+  } @else if (saved.isLoading()) {
+    <p role="status" class="text-muted">Cargando…</p>
+  } @else if (id() && !saved.value()) {
+    <p>Esta publicación ya no existe.</p>
+  } @else {
+    <form class="grid gap-6" (submit)="submit($event)">
+      <fieldset>
+        <legend class="mb-2 font-semibold">Tipo</legend>
+        <div class="flex flex-wrap gap-2">
+          @for (option of categories; track option.id) {
+            <label class="chip">
+              <input
+                class="sr-only"
+                type="radio"
+                name="category"
+                [checked]="form().category === option.id"
+                (change)="set({ category: option.id })"
+              />
+              {{ option.name }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <label class="grid gap-1 font-semibold">
+        Título
+        <input
+          #title
+          class="field"
+          name="title"
+          autocomplete="off"
+          maxlength="60"
+          required
+          [value]="form().title"
+          (input)="set({ title: title.value })"
+        />
+      </label>
+
+      <label class="grid gap-1 font-semibold">
+        Mensaje
+        <textarea
+          #body
+          class="field"
+          name="body"
+          rows="4"
+          maxlength="220"
+          required
+          [value]="form().body"
+          (input)="set({ body: body.value })"
+        ></textarea>
+        <span class="text-sm font-normal text-muted">Hasta 220 caracteres.</span>
+      </label>
+
+      <label class="grid gap-1 font-semibold">
+        Último día (opcional)
+        <input
+          #expires
+          class="field"
+          name="expires"
+          type="date"
+          [min]="today"
+          [value]="form().expires"
+          (input)="set({ expires: expires.value })"
+        />
+        <span class="text-sm font-normal text-muted">Al terminar ese día deja de mostrarse.</span>
+      </label>
+
+      <div class="grid gap-3">
+        @if (preview(); as url) {
+          <img [src]="url" alt="Imagen de la publicación" class="h-auto w-full rounded-xl" />
+        }
+        <label class="btn btn-quiet cursor-pointer has-focus-visible:outline-2">
+          {{ preview() ? 'Cambiar imagen' : 'Agregar imagen (opcional)' }}
+          <input
+            #file
+            class="sr-only"
+            type="file"
+            accept="image/*"
+            [disabled]="preparing() || busy()"
+            (change)="chooseImage(file)"
+          />
+        </label>
+        @if (preview()) {
+          <button
+            type="button"
+            class="btn btn-quiet"
+            [disabled]="preparing() || busy()"
+            (click)="clearImage()"
+          >
+            Quitar imagen
+          </button>
+        }
+        <p role="status" class="text-muted empty:hidden">
+          {{ preparing() ? 'Preparando la imagen…' : '' }}
+        </p>
+      </div>
+
+      <div class="grid gap-2">
+        <p role="alert" class="font-semibold empty:hidden">{{ error() }}</p>
+        <button class="btn btn-primary" [disabled]="busy() || preparing()">
+          {{ busy() ? 'Guardando…' : id() ? 'Guardar cambios' : 'Publicar' }}
+        </button>
+      </div>
+    </form>
+  }
+</main>
