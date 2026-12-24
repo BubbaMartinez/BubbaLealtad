@@ -2,6 +2,7 @@
   <a routerLink="/" class="justify-self-start py-2 font-semibold underline">Inicio</a>
   <h1 class="text-3xl font-bold">Negocios</h1>
   <a routerLink="/super-admin/nuevo" class="btn btn-primary">Dar de alta un negocio</a>
+  <a routerLink="/super-admin/resumen" class="btn btn-quiet">Resumen de la plataforma</a>
 
   @if (businesses.isLoading()) {
     <p role="status" class="text-muted">Cargando negocios…</p>
@@ -17,6 +18,23 @@
       Buscar
       <input #search class="field" type="search" (input)="query.set(search.value)" />
     </label>
+    <fieldset>
+      <legend class="sr-only">Mostrar</legend>
+      <div class="flex flex-wrap gap-2">
+        @for (option of filters(); track option.id) {
+          <label class="chip">
+            <input
+              class="sr-only"
+              type="radio"
+              name="filter"
+              [checked]="filter() === option.id"
+              (change)="filter.set(option.id)"
+            />
+            {{ option.name }} ({{ option.count }})
+          </label>
+        }
+      </div>
+    </fieldset>
     <ul class="grid gap-3">
       @for (business of visible(); track business.id) {
         <li class="grid gap-3 rounded-2xl bg-surface p-5">
@@ -25,9 +43,9 @@
             <p class="break-words text-muted">/{{ business.slug }}</p>
           </div>
           <p>
-            {{ planNames[business.planStatus] }}
-            @if (business.planExpiresAt; as date) {
-              hasta el {{ date | date: 'dd/MM/yyyy' }}
+            <strong>{{ planNames[business.planStatus] }}.</strong>
+            @if (business.planStatus !== 'suspended') {
+              {{ due(business.planExpiresAt) }}.
             }
           </p>
           @if (business.ownerEmail; as email) {
@@ -38,13 +56,16 @@
               }
             </p>
           }
+          <a [routerLink]="['/super-admin/negocio', business.id]" class="btn btn-primary">
+            Plan y totales
+          </a>
           <div class="grid grid-cols-2 gap-3">
-            <a [routerLink]="['/', business.slug, 'qr']" class="btn btn-primary">Ver QR</a>
+            <a [routerLink]="['/', business.slug, 'qr']" class="btn btn-quiet">Ver QR</a>
             <a [routerLink]="['/', business.slug]" class="btn btn-quiet">Abrir página</a>
           </div>
         </li>
       } @empty {
-        <li class="text-muted">Ningún negocio coincide con tu búsqueda.</li>
+        <li class="text-muted">Ningún negocio coincide.</li>
       }
     </ul>
   }

@@ -1,0 +1,83 @@
+<main class="mx-auto grid max-w-md gap-5 p-6">
+  <a routerLink="/super-admin" class="justify-self-start py-2 font-semibold underline">Negocios</a>
+
+  @if (business.error()) {
+    <p role="alert">No pudimos cargar el negocio. Revisa tu conexión a internet.</p>
+    <button type="button" class="btn btn-quiet" (click)="business.reload()">Reintentar</button>
+  } @else if (business.isLoading()) {
+    <p role="status" class="text-muted">Cargando negocio…</p>
+  } @else if (business.value(); as current) {
+    <div>
+      <h1 class="text-3xl font-bold text-balance break-words">{{ current.name }}</h1>
+      <p class="mt-1 font-semibold">{{ planNames[current.planStatus] }}</p>
+      <p class="text-muted">
+        {{ due(current.planExpiresAt)
+        }}{{ current.planExpiresAt ? ', el ' + day(current.planExpiresAt) : '' }}.
+      </p>
+    </div>
+
+    <form class="grid gap-5 rounded-2xl bg-surface p-5" (submit)="submit($event)">
+      <fieldset>
+        <legend class="mb-2 font-semibold">Estado del plan</legend>
+        <div class="flex flex-wrap gap-2">
+          @for (option of statuses; track option) {
+            <label class="chip">
+              <input
+                class="sr-only"
+                type="radio"
+                name="status"
+                [checked]="status() === option"
+                (change)="setStatus(option)"
+              />
+              {{ planNames[option] }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="grid gap-2">
+        <label class="grid gap-1 font-semibold">
+          Vence el (opcional)
+          <input
+            #expires
+            class="field"
+            name="expires"
+            type="date"
+            aria-describedby="expires-hint"
+            [value]="date()"
+            (change)="setDate(expires.value)"
+          />
+        </label>
+        <button type="button" class="btn btn-quiet" (click)="addDays(30)">Sumar 30 días</button>
+        <p id="expires-hint" class="text-sm text-muted">
+          @if (dateIsPast()) {
+            Esa fecha ya pasó.
+          }
+          La fecha es un recordatorio para ti: al vencer, el negocio sigue operando hasta que lo
+          suspendas.
+        </p>
+      </div>
+
+      @if (action() === 'Suspender negocio') {
+        <p class="rounded-xl border border-muted p-4">
+          En cuanto lo suspendas no podrá dar sellos, canjear premios ni editar. Sus datos se
+          conservan y puedes reactivarlo cuando quieras.
+        </p>
+      }
+      <div class="grid gap-2">
+        <p role="alert" class="font-semibold empty:hidden">{{ error() }}</p>
+        <p role="status" class="font-semibold empty:hidden">{{ done() }}</p>
+        <button class="btn btn-primary" [disabled]="busy() || !changed()">
+          {{ busy() ? 'Guardando…' : action() }}
+        </button>
+      </div>
+    </form>
+
+    <section class="grid gap-3">
+      <h2 class="text-xl font-bold">Cómo va</h2>
+      <app-business-metrics-grid [businessId]="current.id" />
+    </section>
+  } @else {
+    <p>No encontramos este negocio.</p>
+  }
+</main>

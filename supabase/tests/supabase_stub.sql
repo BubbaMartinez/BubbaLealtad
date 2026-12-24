@@ -23,7 +23,8 @@ create table storage.buckets (
 create table storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text references storage.buckets (id),
-  name text
+  name text,
+  metadata jsonb
 );
 alter table storage.objects enable row level security;
 
