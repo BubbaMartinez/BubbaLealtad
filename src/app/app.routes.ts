@@ -53,6 +53,20 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/super-admin/business-form/business-form').then((m) => m.BusinessForm),
       },
+      {
+        path: 'resumen',
+        title: 'Resumen de la plataforma',
+        loadComponent: () =>
+          import('./features/super-admin/platform-summary/platform-summary').then(
+            (m) => m.PlatformSummary,
+          ),
+      },
+      {
+        path: 'negocio/:id',
+        title: 'Plan del negocio',
+        loadComponent: () =>
+          import('./features/super-admin/business-plan/business-plan').then((m) => m.BusinessPlan),
+      },
     ],
   },
   {
@@ -89,7 +103,7 @@ export const routes: Routes = [
     data: {
       heading: 'Tu cuenta no tiene permiso en este negocio',
       message:
-        'Los sellos y premios son para el dueño y sus cajeros; las promociones y la marca, solo para el dueño. Revisa con qué correo entraste.',
+        'Los sellos y premios son para el dueño y sus cajeros; el resumen, las promociones y la marca, solo para el dueño. Revisa con qué correo entraste.',
     },
   },
   {
@@ -107,6 +121,13 @@ export const routes: Routes = [
     canActivate: [operatorGuard],
     resolve: { business: businessSlugResolver },
     loadComponent: () => import('./features/stamp-desk/stamp-desk').then((m) => m.StampDesk),
+  },
+  {
+    path: ':slug/admin/resumen',
+    canActivate: [ownerGuard],
+    resolve: { business: businessSlugResolver },
+    loadComponent: () =>
+      import('./features/business-summary/business-summary').then((m) => m.BusinessSummaryPage),
   },
   {
     path: ':slug/admin/marca',

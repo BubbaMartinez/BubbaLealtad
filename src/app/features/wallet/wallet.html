@@ -57,6 +57,9 @@
           Sellos y premios
         </a>
         @if (item.role === 'owner') {
+          <a [routerLink]="['/', item.business.slug, 'admin', 'resumen']" class="btn btn-quiet">
+            Resumen y plan
+          </a>
           <a [routerLink]="['/', item.business.slug, 'admin', 'promos']" class="btn btn-quiet">
             Promociones y avisos
           </a>

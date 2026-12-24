@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { ThemePaletteId } from '../config/theme-palettes.config';
-import { Business, PlanStatus } from '../models/business.model';
+import { Business, Plan, PlanStatus } from '../models/business.model';
 import { SupabaseService } from './supabase.service';
 
 // La base de datos rechaza select('*'): plan_expires_at no es una columna pública.
@@ -24,6 +24,12 @@ interface BusinessRow {
   plan_status: PlanStatus;
 }
 
+interface PlanRow {
+  business_id: string;
+  plan_status: PlanStatus;
+  plan_expires_at: string | null;
+}
+
 /** Negocio en el que está navegando la persona. */
 @Injectable({ providedIn: 'root' })
 export class TenantService {
@@ -44,6 +50,20 @@ export class TenantService {
     const business = data && toBusiness(data);
     this.business.set(business);
     return business;
+  }
+
+  /** Plan y vigencia. No son públicos: solo responde al dueño y al super admin. */
+  async loadPlan(businessId: string): Promise<Plan | null> {
+    const { data, error } = await this.supabase.client.rpc('business_plans');
+    if (error) throw error;
+    const row = (data as PlanRow[]).find((plan) => plan.business_id === businessId);
+    return (
+      (row && {
+        planStatus: row.plan_status,
+        planExpiresAt: row.plan_expires_at === null ? null : new Date(row.plan_expires_at),
+      }) ??
+      null
+    );
   }
 }
 

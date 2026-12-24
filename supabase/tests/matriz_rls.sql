@@ -185,6 +185,27 @@ begin
   perform pg_temp.prueba('Cupón inexistente', dueno_a,
     format('select public.redeem_reward(%L, %L)', neg_a, 'NOEXISTE1'), 'reward_not_found');
 
+  -- Métricas
+  perform pg_temp.prueba('Dueño A ve sus métricas: 2 clientes, 8 sellos, 1 premio canjeado', dueno_a,
+    format($q$select 1 where public.business_metrics(%L, now() - interval '1 hour', now() - interval '1 day')
+      = '{"customers": 2, "stamps_today": 8, "stamps_month": 8, "rewards_available": 0, "rewards_redeemed": 1}'$q$, neg_a), '1 filas');
+  perform pg_temp.prueba('Los sellos de antes de hoy cuentan solo en el mes', dueno_a,
+    format($q$select 1 from public.business_metrics(%L, now() + interval '1 hour', now() - interval '1 day') m
+      where m ->> 'stamps_today' = '0' and m ->> 'stamps_month' = '8'$q$, neg_a), '1 filas');
+  perform pg_temp.prueba('Dueño B no ve las métricas de A', dueno_b,
+    format('select public.business_metrics(%L, now(), now())', neg_a), 'not_business_owner');
+  perform pg_temp.prueba('El cajero no ve las métricas', cajero_a,
+    format('select public.business_metrics(%L, now(), now())', neg_a), 'not_business_owner');
+  perform pg_temp.prueba('Visitante sin cuenta no ve métricas', null,
+    format('select public.business_metrics(%L, now(), now())', neg_a), 'rechazado');
+  perform pg_temp.prueba('Super admin ve las métricas de A', super,
+    format('select public.business_metrics(%L, now(), now())', neg_a), '1 filas');
+  perform pg_temp.prueba('Super admin ve el uso global', super,
+    $q$select 1 from public.platform_metrics() m where (m ->> 'customers')::int >= 2
+      and (m ->> 'stamps_30_days')::int >= 11 and (m ->> 'database_bytes')::bigint > 0$q$, '1 filas');
+  perform pg_temp.prueba('Un dueño no ve el uso global', dueno_a,
+    'select public.platform_metrics()', 'not_super_admin');
+
   -- Marca y plan
   perform pg_temp.prueba('Visitante lee la marca pública', null,
     format('select name, theme_palette_id from public.businesses where id = %L', neg_a), '1 filas');
@@ -243,8 +264,13 @@ begin
     format('select 1 from public.loyalty_cards where business_id = %L', neg_a), '2 filas');
   perform pg_temp.prueba('B sigue operando', dueno_b,
     format('select public.redeem_reward(%L, %L)', neg_b, cupon_b), '1 filas');
-  perform pg_temp.prueba('Super admin reactiva A', super,
-    format($q$update public.businesses set plan_status = 'active' where id = %L$q$, neg_a), '1 filas');
+  perform pg_temp.prueba('Suspendido: el dueño conserva sus métricas', dueno_a,
+    format('select public.business_metrics(%L, now(), now())', neg_a), '1 filas');
+  perform pg_temp.prueba('Super admin reactiva A con nueva vigencia', super,
+    format($q$update public.businesses set plan_status = 'active', plan_expires_at = now() + interval '30 days'
+      where id = %L returning id$q$, neg_a), '1 filas');
+  perform pg_temp.prueba('Dueño A ve su nueva vigencia', dueno_a,
+    $q$select 1 from public.business_plans() where plan_status = 'active' and plan_expires_at > now()$q$, '1 filas');
   perform pg_temp.prueba('Reactivado: vuelve a dar sellos', dueno_a,
     format('select public.grant_stamps(%L, %L, 1)', neg_a, qr), '1 filas');
 

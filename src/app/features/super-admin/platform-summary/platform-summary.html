@@ -1,0 +1,62 @@
+<main class="mx-auto grid max-w-md gap-5 p-6">
+  <a routerLink="/super-admin" class="justify-self-start py-2 font-semibold underline">Negocios</a>
+  <h1 class="text-3xl font-bold">Resumen</h1>
+
+  @if (summary.hasValue()) {
+    <section class="grid gap-3">
+      <h2 class="text-xl font-bold">Negocios</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <app-stat-tile label="Operando" [value]="counts().operating" />
+        <app-stat-tile label="Suspendidos" [value]="counts().suspended" />
+        <app-stat-tile
+          class="col-span-2"
+          label="Por vencer en 7 días o ya vencidos"
+          [value]="counts().due"
+        />
+      </div>
+    </section>
+
+    <section class="grid gap-3">
+      <h2 class="text-xl font-bold">Uso de la app</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <app-stat-tile label="Clientes" [value]="summary.value().metrics.customers" />
+        <app-stat-tile label="Sellos en 30 días" [value]="summary.value().metrics.stamps30Days" />
+        <app-stat-tile
+          class="col-span-2"
+          label="Premios canjeados"
+          [value]="summary.value().metrics.rewardsRedeemed"
+        />
+      </div>
+    </section>
+
+    <section class="grid gap-4 rounded-2xl bg-surface p-5">
+      <div>
+        <h2 class="text-xl font-bold">Espacio del plan gratuito</h2>
+        <p class="mt-1 text-sm text-muted">
+          Al acercarte a un límite conviene pasar al plan de pago de Supabase.
+        </p>
+      </div>
+      @for (item of usage(); track item.name) {
+        <div class="grid gap-1.5">
+          <p class="flex justify-between gap-3">
+            <strong>{{ item.name }}</strong>
+            <span>
+              {{ item.used | number: '1.0-0' }} de {{ item.limit | number }} {{ item.unit }}
+            </span>
+          </p>
+          <span aria-hidden="true" class="h-2.5 overflow-hidden rounded-full bg-accent/20">
+            <span
+              class="block h-full rounded-full bg-accent"
+              [style.width.%]="(item.used / item.limit) * 100"
+            ></span>
+          </span>
+        </div>
+      }
+    </section>
+  } @else if (summary.error()) {
+    <p role="alert">No pudimos cargar el resumen. Revisa tu conexión a internet.</p>
+    <button type="button" class="btn btn-quiet" (click)="summary.reload()">Reintentar</button>
+  } @else {
+    <p role="status" class="text-muted">Cargando resumen…</p>
+  }
+</main>

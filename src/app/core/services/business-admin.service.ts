@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ThemePaletteId } from '../config/theme-palettes.config';
-import { PlanStatus } from '../models/business.model';
+import { Plan, PlanStatus } from '../models/business.model';
+import { requireRow } from '../require-row';
 import { SupabaseService } from './supabase.service';
 
 export interface NewBusiness {
@@ -14,12 +15,10 @@ export interface NewBusiness {
 }
 
 /** Fila de la lista del super admin. */
-export interface BusinessSummary {
+export interface BusinessSummary extends Plan {
   id: string;
   slug: string;
   name: string;
-  planStatus: PlanStatus;
-  planExpiresAt: string | null;
   ownerEmail: string | null;
   /** El dueño todavía no entra a la app con ese correo. */
   ownerPending: boolean;
@@ -62,9 +61,23 @@ export class BusinessAdminService {
       slug: row.slug,
       name: row.name,
       planStatus: row.plan_status,
-      planExpiresAt: row.plan_expires_at,
+      planExpiresAt: row.plan_expires_at === null ? null : new Date(row.plan_expires_at),
       ownerEmail: row.owner_email,
       ownerPending: row.owner_pending,
     }));
+  }
+
+  /** Suspender, reactivar o cambiar la vigencia (RF-18). Tiene efecto inmediato. */
+  async updatePlan(businessId: string, plan: Plan): Promise<void> {
+    const { data, error } = await this.supabase.client
+      .from('businesses')
+      .update({
+        plan_status: plan.planStatus,
+        plan_expires_at: plan.planExpiresAt?.toISOString() ?? null,
+      })
+      .eq('id', businessId)
+      .select('id');
+    if (error) throw error;
+    requireRow(data);
   }
 }

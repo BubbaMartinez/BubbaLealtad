@@ -30,6 +30,7 @@ Abre <http://localhost:4200>. Verás la portada de la app.
    3. `20261223000003_rpc_functions.sql`
    4. `20261223000004_storage.sql`
    5. `20261223000005_onboarding.sql`
+   6. `20261224000006_metrics.sql`
 3. En el mismo editor ejecuta `supabase/tests/matriz_rls.sql`. Debe terminar con una tabla donde todo dice `OK`. Borra sus propios datos de prueba.
 4. Si usas otro proyecto de Supabase, en su configuración de API copia la **URL** y la llave pública (**anon** o **publishable**) en `src/environments/environment.ts` y `src/environments/environment.development.ts`.
 
@@ -72,6 +73,12 @@ Solo el dueño puede publicar; un cajero no.
 3. Al guardar, sus clientes lo ven la próxima vez que abran la tarjeta. El QR impreso sigue funcionando, pero conviene reimprimir el cartel si cambió el nombre, el logo o el premio.
 
 La liga del negocio no se puede cambiar ahí, porque va dentro del QR.
+
+## Suspender un negocio y ver totales
+
+- **Super admin:** en **Administrar negocios**, el botón **Plan y totales** de cada negocio permite suspenderlo, reactivarlo y cambiar su vigencia. La suspensión es inmediata y conserva los datos. La fecha de vencimiento es un recordatorio: no suspende sola.
+- **Resumen de la plataforma** muestra los negocios por vencer, el uso total y cuánto espacio queda en el plan gratuito de Supabase.
+- **Dueño:** en **Resumen y plan** ve sus clientes, sellos de hoy y del mes, premios y vigencia.
 
 ## Comandos
 
