@@ -121,14 +121,14 @@ export class LoyaltyService {
       .sort((a, b) => a.business.name.localeCompare(b.business.name, 'es'));
   }
 
-  /** ¿Puede dar sellos en ese negocio? */
-  async isOperator(slug: string, userId: string): Promise<boolean> {
+  /** ¿Tiene alguno de esos roles en el negocio? */
+  async hasRole(slug: string, userId: string, roles: BusinessRole[]): Promise<boolean> {
     const { data, error } = await this.supabase.client
       .from('business_memberships')
       .select('role, businesses!inner(slug)')
       .eq('user_id', userId)
       .eq('businesses.slug', slug.toLowerCase())
-      .in('role', ['owner', 'staff']);
+      .in('role', roles);
     if (error) throw error;
     return data.length > 0;
   }

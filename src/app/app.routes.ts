@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, operatorGuard, visitorGuard } from './core/guards/session.guard';
+import { authGuard, operatorGuard, ownerGuard, visitorGuard } from './core/guards/session.guard';
 import { superAdminGuard } from './core/guards/super-admin.guard';
 import { businessSlugResolver } from './core/resolvers/business-slug.resolver';
 import { Home } from './features/home/home';
@@ -87,8 +87,9 @@ export const routes: Routes = [
     component: StatusPage,
     title: 'Sin permiso',
     data: {
-      heading: 'Tu cuenta no puede dar sellos en este negocio',
-      message: 'Solo puede hacerlo su dueño o un cajero. Revisa con qué correo entraste.',
+      heading: 'Tu cuenta no tiene permiso en este negocio',
+      message:
+        'Los sellos y premios son para el dueño y sus cajeros; las promociones, solo para el dueño. Revisa con qué correo entraste.',
     },
   },
   {
@@ -106,6 +107,32 @@ export const routes: Routes = [
     canActivate: [operatorGuard],
     resolve: { business: businessSlugResolver },
     loadComponent: () => import('./features/stamp-desk/stamp-desk').then((m) => m.StampDesk),
+  },
+  {
+    path: ':slug/promos',
+    resolve: { business: businessSlugResolver },
+    loadComponent: () => import('./features/promo-board/promo-board').then((m) => m.PromoBoard),
+  },
+  {
+    path: ':slug/admin/promos',
+    canActivate: [ownerGuard],
+    resolve: { business: businessSlugResolver },
+    loadComponent: () =>
+      import('./features/promo-manager/promo-manager').then((m) => m.PromoManager),
+  },
+  {
+    path: ':slug/admin/promos/nueva',
+    canActivate: [ownerGuard],
+    resolve: { business: businessSlugResolver },
+    loadComponent: () =>
+      import('./features/promo-manager/promo-form/promo-form').then((m) => m.PromoForm),
+  },
+  {
+    path: ':slug/admin/promos/:id',
+    canActivate: [ownerGuard],
+    resolve: { business: businessSlugResolver },
+    loadComponent: () =>
+      import('./features/promo-manager/promo-form/promo-form').then((m) => m.PromoForm),
   },
   {
     path: '**',

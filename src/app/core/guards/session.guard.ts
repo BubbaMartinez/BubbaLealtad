@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { CanActivateFn, RedirectCommand, Router } from '@angular/router';
 import { filter, firstValueFrom } from 'rxjs';
+import { BusinessRole } from '../models/loyalty.model';
 import { AuthService } from '../services/auth.service';
 import { LoyaltyService } from '../services/loyalty.service';
 
@@ -19,23 +20,30 @@ export const visitorGuard: CanActivateFn = async () => {
   return (await knownUserId()) ? router.createUrlTree(['/wallet']) : true;
 };
 
-/** Solo el dueño o un cajero del negocio de /:slug. */
-export const operatorGuard: CanActivateFn = async (route, state) => {
-  const router = inject(Router);
-  const loyalty = inject(LoyaltyService);
-  const userId = await knownUserId();
-  if (!userId) return loginTree(router, state.url);
-  // skipLocationChange conserva la liga para poder reintentar.
-  const stay = (url: string) =>
-    new RedirectCommand(router.parseUrl(url), { skipLocationChange: true });
-  try {
-    const allowed = await loyalty.isOperator(route.paramMap.get('slug')!, userId);
-    return allowed || stay('/negocio/sin-acceso');
-  } catch (error) {
-    console.error('No se pudo revisar el permiso', error);
-    return stay('/negocio/sin-conexion');
-  }
-};
+/** Dar sellos y canjear premios: el dueño o un cajero del negocio de /:slug. */
+export const operatorGuard = roleGuard(['owner', 'staff']);
+
+/** Publicar promociones y avisos: solo el dueño del negocio de /:slug. */
+export const ownerGuard = roleGuard(['owner']);
+
+function roleGuard(roles: BusinessRole[]): CanActivateFn {
+  return async (route, state) => {
+    const router = inject(Router);
+    const loyalty = inject(LoyaltyService);
+    const userId = await knownUserId();
+    if (!userId) return loginTree(router, state.url);
+    // skipLocationChange conserva la liga para poder reintentar.
+    const stay = (url: string) =>
+      new RedirectCommand(router.parseUrl(url), { skipLocationChange: true });
+    try {
+      const allowed = await loyalty.hasRole(route.paramMap.get('slug')!, userId, roles);
+      return allowed || stay('/negocio/sin-acceso');
+    } catch (error) {
+      console.error('No se pudo revisar el permiso', error);
+      return stay('/negocio/sin-conexion');
+    }
+  };
+}
 
 /** Espera a saber si hay sesión. Llamar antes del primer await del guard. */
 function knownUserId(): Promise<string | null> {

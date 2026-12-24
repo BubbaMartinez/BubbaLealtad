@@ -11,6 +11,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { Business } from '../../core/models/business.model';
 import { LoyaltyCard } from '../../core/models/loyalty.model';
+import { AnnouncementService } from '../../core/services/announcement.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LoyaltyService } from '../../core/services/loyalty.service';
 import { CodeCard } from '../../shared/components/code-card';
@@ -29,7 +30,14 @@ const REFRESH_MS = 5000;
 export class Storefront {
   protected readonly auth = inject(AuthService);
   private readonly loyalty = inject(LoyaltyService);
+  private readonly announcements = inject(AnnouncementService);
   readonly business = input.required<Business>();
+
+  /** Si no cargan, la tarjeta sigue sirviendo: solo no se muestra el acceso. */
+  protected readonly promos = resource({
+    params: () => this.business().id,
+    loader: ({ params: businessId }) => this.announcements.listVisible(businessId),
+  });
 
   protected readonly card = resource({
     params: () => {

@@ -5,7 +5,11 @@ import { routes } from '../../app.routes';
 import { LoyaltyService } from '../services/loyalty.service';
 import { SupabaseService } from '../services/supabase.service';
 
-async function open(url: string, hasSession: boolean, isOperator: () => Promise<boolean>) {
+async function open(
+  url: string,
+  hasSession: boolean,
+  hasRole: (slug: string, userId: string, roles: string[]) => Promise<boolean>,
+) {
   const session = hasSession ? { user: { id: 'u1' } } : null;
   const single = async () => ({ data: { id: 'u1', name: 'Ana' }, error: null });
   const client = {
@@ -19,7 +23,7 @@ async function open(url: string, hasSession: boolean, isOperator: () => Promise<
     providers: [
       provideRouter(routes, withComponentInputBinding()),
       { provide: SupabaseService, useValue: { isConfigured: true, client } },
-      { provide: LoyaltyService, useValue: { isOperator, listMemberships: async () => [] } },
+      { provide: LoyaltyService, useValue: { hasRole, listMemberships: async () => [] } },
     ],
   });
   const harness = await RouterTestingHarness.create();
@@ -43,7 +47,14 @@ describe('guards de sesión', () => {
 
   it('un cliente no abre el mostrador', async () => {
     const text = await open('/cafe-nube/admin', true, async () => false);
-    expect(text).toContain('Tu cuenta no puede dar sellos en este negocio');
+    expect(text).toContain('Tu cuenta no tiene permiso en este negocio');
+  });
+
+  it('un cajero no abre las promociones', async () => {
+    const text = await open('/cafe-nube/admin/promos', true, async (_slug, _user, roles) =>
+      roles.includes('staff'),
+    );
+    expect(text).toContain('Tu cuenta no tiene permiso en este negocio');
   });
 
   it('un error de red no se confunde con falta de permiso', async () => {
