@@ -1,0 +1,51 @@
+<main class="mx-auto grid max-w-md gap-5 p-6">
+  <a routerLink="/" class="justify-self-start py-2 font-semibold underline">Inicio</a>
+  <h1 class="text-3xl font-bold">Negocios</h1>
+  <a routerLink="/super-admin/nuevo" class="btn btn-primary">Dar de alta un negocio</a>
+
+  @if (businesses.isLoading()) {
+    <p role="status" class="text-muted">Cargando negocios…</p>
+  } @else if (businesses.error()) {
+    <p role="alert">No pudimos cargar los negocios. Revisa tu conexión a internet.</p>
+    <button type="button" class="btn btn-quiet" (click)="businesses.reload()">Reintentar</button>
+  } @else if (!businesses.value()?.length) {
+    <p class="text-muted">
+      Todavía no hay negocios. Al dar de alta el primero obtendrás su liga y su QR.
+    </p>
+  } @else {
+    <label class="grid gap-1 font-semibold">
+      Buscar
+      <input #search class="field" type="search" (input)="query.set(search.value)" />
+    </label>
+    <ul class="grid gap-3">
+      @for (business of visible(); track business.id) {
+        <li class="grid gap-3 rounded-2xl bg-surface p-5">
+          <div>
+            <h2 class="text-xl font-bold break-words">{{ business.name }}</h2>
+            <p class="break-words text-muted">/{{ business.slug }}</p>
+          </div>
+          <p>
+            {{ planNames[business.planStatus] }}
+            @if (business.planExpiresAt; as date) {
+              hasta el {{ date | date: 'dd/MM/yyyy' }}
+            }
+          </p>
+          @if (business.ownerEmail; as email) {
+            <p class="break-words">
+              Dueño: {{ email }}
+              @if (business.ownerPending) {
+                <span class="block text-sm text-muted">Aún no entra a la app con ese correo.</span>
+              }
+            </p>
+          }
+          <div class="grid grid-cols-2 gap-3">
+            <a [routerLink]="['/', business.slug, 'qr']" class="btn btn-primary">Ver QR</a>
+            <a [routerLink]="['/', business.slug]" class="btn btn-quiet">Abrir página</a>
+          </div>
+        </li>
+      } @empty {
+        <li class="text-muted">Ningún negocio coincide con tu búsqueda.</li>
+      }
+    </ul>
+  }
+</main>

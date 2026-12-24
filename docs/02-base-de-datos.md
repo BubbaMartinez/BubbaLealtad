@@ -8,6 +8,7 @@ El SQL vive en `supabase/migrations/` y es la única fuente; aquí se explica. U
 | `…02_rls`           | Permisos por operación y columna, y políticas por fila                |
 | `…03_rpc_functions` | `grant_stamps`, `redeem_reward`, `search_customers`, `business_plans` |
 | `…04_storage`       | Bucket `business-assets` (solo WebP, 150 KB) y quién puede subir      |
+| `…05_onboarding`    | `create_business`, `list_businesses` e invitaciones de dueños         |
 
 ## Diagrama
 
@@ -46,6 +47,12 @@ El cajero (`staff`) puede dar sellos, canjear y buscar clientes; no ve métricas
 
 **`redeem_reward(p_business_id, p_redeem_code)`** canjea un cupón una sola vez.
 
+**`create_business(...)`** da de alta un negocio con 14 días de prueba y vincula a su dueño por correo. Solo para el super admin.
+
+**`list_businesses()`** devuelve todos los negocios con el correo de su dueño. Solo para el super admin.
+
+Si el dueño aún no tiene cuenta, su invitación espera en `private.owner_invitations`, que la API no puede leer. Se convierte en dueño al entrar por primera vez, y solo con el correo ya confirmado: Supabase crea la cuenta antes de comprobarlo, así que de otro modo cualquiera podría registrarse con el correo ajeno.
+
 Los códigos se aceptan con o sin guion y en minúsculas. La app debe traducir estos errores:
 
 | `error.message`              | Significado                                           |
@@ -57,6 +64,8 @@ Los códigos se aceptan con o sin guion y en minúsculas. La app debe traducir e
 | `reward_not_found`           | El código de cupón no existe                          |
 | `reward_from_other_business` | El cupón es de otro negocio                           |
 | `reward_already_redeemed`    | Ya se canjeó; `error.details` trae la fecha del canje |
+| `not_super_admin`            | Solo el super admin puede usar esa función            |
+| `invalid_owner_email`        | El correo del dueño está incompleto                   |
 | `plan_change_forbidden`      | Un dueño intentó cambiar su plan o su slug            |
 
 ## Ajustes respecto al documento 02
@@ -77,4 +86,4 @@ update public.users set global_role = 'super_admin' where email_or_phone = 'corr
 
 ## Pruebas
 
-`supabase/tests/matriz_rls.sql` simula dos negocios, un cajero, dos clientes, un super admin y un visitante. GitHub la ejecuta en cada cambio junto con una prueba de dos cajas canjeando el mismo cupón a la vez. Esa ejecución usa un PostgreSQL normal con una imitación mínima de Supabase (`supabase_stub.sql`), así que hay que correr la matriz una vez en el proyecto real.
+`supabase/tests/matriz_rls.sql` simula dos negocios, un dueño invitado, un cajero, dos clientes, un super admin y un visitante. GitHub la ejecuta en cada cambio junto con una prueba de dos cajas canjeando el mismo cupón a la vez. Esa ejecución usa un PostgreSQL normal con una imitación mínima de Supabase (`supabase_stub.sql`), así que hay que correr la matriz una vez en el proyecto real.

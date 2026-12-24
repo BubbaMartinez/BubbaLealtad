@@ -2,7 +2,7 @@
 
 Aplicación de lealtad para negocios a cero costo. Una sola app web instalable (PWA) para muchos negocios pequeños: cada uno tiene su liga (`/mi-cafe`), su marca, su tarjeta de sellos y sus promociones, y ninguno puede ver los datos de otro.
 
-**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Ya se puede entrar con correo o Google (requiere [configuración](docs/04-inicio-de-sesion.md)). Todavía no hay pantallas de sellos.
+**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Ya se puede entrar con correo o Google (requiere [configuración](docs/04-inicio-de-sesion.md)). El super admin ya puede dar de alta negocios y cada uno tiene su QR de mostrador para imprimir. Todavía no hay pantallas de sellos.
 
 ## Qué necesitas
 
@@ -29,17 +29,19 @@ Abre <http://localhost:4200>. Verás la portada de la app.
    2. `20261223000002_rls.sql`
    3. `20261223000003_rpc_functions.sql`
    4. `20261223000004_storage.sql`
+   5. `20261223000005_onboarding.sql`
 3. En el mismo editor ejecuta `supabase/tests/matriz_rls.sql`. Debe terminar con una tabla donde todo dice `OK`. Borra sus propios datos de prueba.
 4. Si usas otro proyecto de Supabase, en su configuración de API copia la **URL** y la llave pública (**anon** o **publishable**) en `src/environments/environment.ts` y `src/environments/environment.development.ts`.
 
 > La llave `service_role` (o `secret`) nunca va en este repositorio ni en la app: se salta toda la seguridad.
 
-Para ver un negocio, ejecuta esto en el SQL Editor y abre <http://localhost:4200/cafe-nube>:
+## Registrar un negocio
 
-```sql
-insert into public.businesses (slug, name, slogan, theme_palette_id, stamps_required, reward_title)
-values ('cafe-nube', 'Café Nube', 'Tostamos aquí mismo', 'cafe-artesanal', 8, 'Café gratis');
-```
+1. Entra a la app con tu cuenta y [nómbrala super admin](docs/02-base-de-datos.md#nombrar-al-primer-super-admin) (una sola vez). Después recarga la app.
+2. En la portada toca **Administrar negocios** y luego **Dar de alta un negocio**.
+3. Al terminar se abre su QR para descargarlo, compartirlo o imprimirlo. También queda en `/su-liga/qr`.
+
+El QR lleva la dirección desde la que abriste la app. Genera el que vas a imprimir desde la dirección definitiva, no desde `localhost`.
 
 ## Comandos
 

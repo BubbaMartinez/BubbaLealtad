@@ -1,5 +1,5 @@
 -- Matriz de verificación de seguridad (documento 02, paso 4).
--- Simula sesiones de dos negocios (A y B), un cajero, una clienta, un super admin
+-- Simula sesiones de dos negocios (A y B), un tercer dueño invitado, un cajero, una clienta, un super admin
 -- y un visitante sin cuenta. Se puede pegar completa en el SQL Editor de Supabase.
 -- Crea datos de prueba y los borra al final. Si una prueba falla, termina con error
 -- y PostgreSQL deshace todo. Al terminar bien muestra la tabla de resultados.
@@ -58,6 +58,7 @@ declare
   cajero_a constant uuid := '00000000-0000-4000-a000-0000000000a2';
   clienta  constant uuid := '00000000-0000-4000-a000-0000000000c1';
   nuevo    constant uuid := '00000000-0000-4000-a000-0000000000c2';
+  dueno_c  constant uuid := '00000000-0000-4000-a000-0000000000d1';
   super    constant uuid := '00000000-0000-4000-a000-0000000000f1';
   neg_a    constant uuid := '00000000-0000-4000-b000-00000000000a';
   neg_b    constant uuid := '00000000-0000-4000-b000-00000000000b';
@@ -241,6 +242,37 @@ begin
   perform pg_temp.prueba('Reactivado: vuelve a dar sellos', dueno_a,
     format('select public.grant_stamps(%L, %L, 1)', neg_a, qr), '1 filas');
 
+  -- Alta con dueño por correo
+  perform pg_temp.prueba('Un dueño no da de alta negocios con la función', dueno_a,
+    $q$select public.create_business('matriz-prueba-c', 'C', 'x@example.com', 'terracota', 5, 'X')$q$, 'not_super_admin');
+  perform pg_temp.prueba('Visitante sin cuenta no da de alta negocios', null,
+    $q$select public.create_business('matriz-prueba-c', 'C', 'x@example.com', 'terracota', 5, 'X')$q$, 'rechazado');
+  perform pg_temp.prueba('Un dueño no lee la lista global de negocios', dueno_a,
+    'select * from public.list_businesses()', 'not_super_admin');
+  perform pg_temp.prueba('Nadie lee las invitaciones pendientes', super,
+    'select 1 from private.owner_invitations', 'rechazado');
+  perform pg_temp.prueba('No se da de alta con un correo mal escrito', super,
+    $q$select public.create_business('matriz-prueba-c', 'C', 'sin-arroba', 'terracota', 5, 'X')$q$, 'invalid_owner_email');
+  perform pg_temp.prueba('Super admin da de alta C; su dueño aún no tiene cuenta', super,
+    $q$select public.create_business('matriz-prueba-c', 'C', ' Matriz-D1@Example.com ', 'terracota', 5, 'X')$q$, '1 filas');
+  insert into auth.users (id, email) values (dueno_c, 'matriz-d1@example.com');
+  select count(*)::text into dato from public.business_memberships where user_id = dueno_c;
+  insert into matriz (caso, esperado, obtenido)
+    values ('Registrarse sin confirmar el correo no da el negocio', '0', dato);
+  update auth.users set email_confirmed_at = now() where id = dueno_c;
+  select string_agg(b.slug || ' ' || m.role, ', ') into dato
+    from public.business_memberships m join public.businesses b on b.id = m.business_id where m.user_id = dueno_c;
+  insert into matriz (caso, esperado, obtenido)
+    values ('Al confirmar su correo queda como dueño de C', 'matriz-prueba-c owner', dato);
+  perform pg_temp.prueba('Super admin da de alta D con un dueño que ya tiene cuenta', super,
+    $q$select public.create_business('matriz-prueba-d', 'D', 'matriz-d1@example.com', 'terracota', 5, 'X')$q$, '1 filas');
+  select string_agg(b.slug || ' ' || m.role, ', ' order by b.slug) into dato
+    from public.business_memberships m join public.businesses b on b.id = m.business_id where m.user_id = dueno_c;
+  insert into matriz (caso, esperado, obtenido)
+    values ('Queda vinculado en el acto', 'matriz-prueba-c owner, matriz-prueba-d owner', dato);
+  perform pg_temp.prueba('Super admin ve la lista con el correo del dueño', super,
+    $q$select 1 from public.list_businesses() where slug like 'matriz-prueba-%' and owner_email = 'matriz-d1@example.com' and not owner_pending$q$, '2 filas');
+
   select count(*)::text into dato from pg_class
     where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity;
   insert into matriz (caso, esperado, obtenido)
@@ -254,7 +286,7 @@ begin
 end $matriz$;
 
 -- Limpieza de los datos de prueba
-delete from public.businesses where slug in ('matriz-prueba-a', 'matriz-prueba-b');
+delete from public.businesses where slug like 'matriz-prueba-_';
 delete from auth.users where id::text like '00000000-0000-4000-a000-0000000000%';
 
 select n, caso, esperado, obtenido, 'OK' as resultado from matriz order by n;

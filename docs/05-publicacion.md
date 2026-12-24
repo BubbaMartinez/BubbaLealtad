@@ -19,6 +19,8 @@ Cada cambio que llega a `main` se compila y se publica solo, con HTTPS. HTTPS es
 
 4. Elige **Save and Deploy**. Al terminar tendrás una dirección como `https://lealtad.tu-cuenta.workers.dev`.
 
+Cada pull request recibe además una versión de prueba con su propia dirección. Usa la misma base de datos que la app publicada, así que lo que registres ahí es real. No imprimas un QR generado en esa dirección.
+
 No hacen falta variables de entorno: la URL y la llave pública de Supabase ya están en el código.
 
 ## Permitir la dirección nueva en Supabase
