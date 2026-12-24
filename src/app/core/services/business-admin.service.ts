@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ThemePaletteId } from '../config/theme-palettes.config';
-import { Business, PlanStatus } from '../models/business.model';
+import { PlanStatus } from '../models/business.model';
 import { SupabaseService } from './supabase.service';
 
 export interface NewBusiness {
@@ -66,17 +66,5 @@ export class BusinessAdminService {
       ownerEmail: row.owner_email,
       ownerPending: row.owner_pending,
     }));
-  }
-
-  /** Negocios de los que esa persona es dueña. */
-  async listOwned(userId: string): Promise<Pick<Business, 'slug' | 'name'>[]> {
-    const { data, error } = await this.supabase.client
-      .from('business_memberships')
-      .select('businesses(slug, name)')
-      .eq('user_id', userId)
-      .eq('role', 'owner')
-      .overrideTypes<{ businesses: { slug: string; name: string } }[], { merge: false }>();
-    if (error) throw error;
-    return data.map((row) => row.businesses);
   }
 }

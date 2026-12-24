@@ -21,6 +21,7 @@
     "@angular/router": "^22.3.0",
     "@angular/service-worker": "^22.3.0",
     "@supabase/supabase-js": "^2.121.0",
+    "html5-qrcode": "^2.3.9",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "uqr": "^0.1.3"

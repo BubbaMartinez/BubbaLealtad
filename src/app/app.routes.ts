@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, operatorGuard, visitorGuard } from './core/guards/session.guard';
 import { superAdminGuard } from './core/guards/super-admin.guard';
 import { businessSlugResolver } from './core/resolvers/business-slug.resolver';
 import { Home } from './features/home/home';
@@ -8,11 +9,33 @@ import { StatusPage } from './shared/components/status-page';
 // Cada ruta fija nueva de un solo segmento debe agregarse también a
 // businesses_slug_reserved en la base de datos.
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', component: Home, title: 'Lealtad' },
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [visitorGuard],
+    component: Home,
+    title: 'Lealtad',
+  },
   {
     path: 'login',
     title: 'Entrar',
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+  },
+  {
+    path: 'wallet',
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        title: 'Mis tarjetas',
+        loadComponent: () => import('./features/wallet/wallet').then((m) => m.Wallet),
+      },
+      {
+        path: 'qr',
+        title: 'Mi QR',
+        loadComponent: () => import('./features/customer-qr/customer-qr').then((m) => m.CustomerQr),
+      },
+    ],
   },
   {
     path: 'super-admin',
@@ -60,6 +83,15 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'negocio/sin-acceso',
+    component: StatusPage,
+    title: 'Sin permiso',
+    data: {
+      heading: 'Tu cuenta no puede dar sellos en este negocio',
+      message: 'Solo puede hacerlo su dueño o un cajero. Revisa con qué correo entraste.',
+    },
+  },
+  {
     path: ':slug',
     resolve: { business: businessSlugResolver },
     loadComponent: () => import('./features/storefront/storefront').then((m) => m.Storefront),
@@ -68,6 +100,12 @@ export const routes: Routes = [
     path: ':slug/qr',
     resolve: { business: businessSlugResolver },
     loadComponent: () => import('./features/qr-poster/qr-poster').then((m) => m.QrPoster),
+  },
+  {
+    path: ':slug/admin',
+    canActivate: [operatorGuard],
+    resolve: { business: businessSlugResolver },
+    loadComponent: () => import('./features/stamp-desk/stamp-desk').then((m) => m.StampDesk),
   },
   {
     path: '**',
