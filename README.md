@@ -2,7 +2,7 @@
 
 Aplicación de lealtad para negocios a cero costo. Una sola app web instalable (PWA) para muchos negocios pequeños: cada uno tiene su liga (`/mi-cafe`), su marca, su tarjeta de sellos y sus promociones, y ninguno puede ver los datos de otro.
 
-**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Ya se puede entrar con correo o Google (requiere [configuración](docs/04-inicio-de-sesion.md)). El super admin ya puede dar de alta negocios y cada uno tiene su QR de mostrador para imprimir. El dueño da sellos con la cámara o buscando al cliente, y el cliente ve sus tarjetas. El dueño también canjea los premios y publica promociones y avisos. Falta editar el negocio.
+**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Ya se puede entrar con correo o Google (requiere [configuración](docs/04-inicio-de-sesion.md)). El super admin ya puede dar de alta negocios y cada uno tiene su QR de mostrador para imprimir. El dueño da sellos con la cámara o buscando al cliente, y el cliente ve sus tarjetas. El dueño también canjea los premios y publica promociones y avisos, y edita su marca, su premio y sus datos.
 
 ## Qué necesitas
 
@@ -64,6 +64,14 @@ Solo el dueño o un cajero pueden dar sellos. El super admin no puede, salvo en 
 3. Desde la lista puede editarlas, pausarlas, destacarlas, eliminarlas o compartirlas por WhatsApp.
 
 Solo el dueño puede publicar; un cajero no.
+
+## Cambiar la marca y los datos
+
+1. El dueño toca **Marca y datos** en su inicio (`/su-liga/admin/marca`).
+2. Sube y recorta su logo, elige colores, cambia la meta de sellos y el premio, y escribe su horario, WhatsApp y ubicación.
+3. Al guardar, sus clientes lo ven la próxima vez que abran la tarjeta. El QR impreso sigue funcionando, pero conviene reimprimir el cartel si cambió el nombre, el logo o el premio.
+
+La liga del negocio no se puede cambiar ahí, porque va dentro del QR.
 
 ## Comandos
 

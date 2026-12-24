@@ -15,7 +15,10 @@
               [routerLink]="['/', card.business.slug]"
               class="grid gap-2 rounded-2xl bg-primary p-5 text-primary-contrast"
             >
-              <span class="text-xl font-bold break-words">{{ card.business.name }}</span>
+              <span class="flex items-center gap-3">
+                <app-business-logo [url]="card.business.logoUrl" class="size-12" />
+                <span class="min-w-0 text-xl font-bold break-words">{{ card.business.name }}</span>
+              </span>
               <span
                 aria-hidden="true"
                 class="h-2.5 overflow-hidden rounded-full bg-primary-contrast/25"
@@ -56,6 +59,9 @@
         @if (item.role === 'owner') {
           <a [routerLink]="['/', item.business.slug, 'admin', 'promos']" class="btn btn-quiet">
             Promociones y avisos
+          </a>
+          <a [routerLink]="['/', item.business.slug, 'admin', 'marca']" class="btn btn-quiet">
+            Marca y datos
           </a>
         }
         <a [routerLink]="['/', item.business.slug, 'qr']" class="btn btn-quiet">QR de mostrador</a>

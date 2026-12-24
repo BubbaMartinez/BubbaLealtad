@@ -31,7 +31,7 @@ export interface LoyaltyCard {
 
 export type CardBusiness = Pick<
   Business,
-  'id' | 'slug' | 'name' | 'themePaletteId' | 'stampsRequired'
+  'id' | 'slug' | 'name' | 'logoUrl' | 'themePaletteId' | 'stampsRequired'
 >;
 
 /** Un negocio de "Mis tarjetas". */

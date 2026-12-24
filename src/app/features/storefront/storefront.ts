@@ -14,6 +14,7 @@ import { LoyaltyCard } from '../../core/models/loyalty.model';
 import { AnnouncementService } from '../../core/services/announcement.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LoyaltyService } from '../../core/services/loyalty.service';
+import { BusinessLogo } from '../../shared/components/business-logo';
 import { CodeCard } from '../../shared/components/code-card';
 import { StampGrid } from '../../shared/components/stamp-grid';
 import { cardNews } from './card-news';
@@ -23,7 +24,7 @@ const REFRESH_MS = 5000;
 
 /** Página del negocio: su premio y, con sesión, la tarjeta y el QR del cliente. */
 @Component({
-  imports: [CodeCard, RouterLink, StampGrid],
+  imports: [BusinessLogo, CodeCard, RouterLink, StampGrid],
   selector: 'app-storefront',
   templateUrl: './storefront.html',
 })

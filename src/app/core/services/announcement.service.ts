@@ -4,11 +4,12 @@ import {
   AnnouncementCategory,
   AnnouncementDraft,
 } from '../models/announcement.model';
+import { requireRow } from '../require-row';
+import { ImageStorageService } from './image-storage.service';
 import { SupabaseService } from './supabase.service';
 
 const COLUMNS =
   'id, title, body, category, image_url, expires_at, is_active, is_featured, created_at';
-const BUCKET = 'business-assets';
 
 interface AnnouncementRow {
   id: string;
@@ -26,6 +27,7 @@ interface AnnouncementRow {
 @Injectable({ providedIn: 'root' })
 export class AnnouncementService {
   private readonly supabase = inject(SupabaseService);
+  private readonly images = inject(ImageStorageService);
 
   /**
    * Lo que ve el cliente. Filtra aunque la base de datos ya lo haga, porque al
@@ -92,25 +94,12 @@ export class AnnouncementService {
   }
 
   /** Sube la imagen ya comprimida y devuelve su dirección pública. */
-  async uploadImage(businessId: string, id: string, image: Blob): Promise<string> {
-    const files = this.supabase.client.storage.from(BUCKET);
-    const path = imagePath(businessId, id);
-    const { error } = await files.upload(path, image, {
-      contentType: 'image/webp',
-      cacheControl: '31536000',
-      upsert: true,
-    });
-    if (error) throw error;
-    // La ruta no cambia al reemplazar la imagen; la versión evita ver la anterior.
-    return `${files.getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+  uploadImage(businessId: string, id: string, image: Blob): Promise<string> {
+    return this.images.upload(imagePath(businessId, id), image);
   }
 
-  /** Si falla, solo queda un archivo que ya nadie muestra. */
-  async removeImage(businessId: string, id: string): Promise<void> {
-    const { error } = await this.supabase.client.storage
-      .from(BUCKET)
-      .remove([imagePath(businessId, id)]);
-    if (error) console.warn('No se borró la imagen', error);
+  removeImage(businessId: string, id: string): Promise<void> {
+    return this.images.remove(imagePath(businessId, id));
   }
 
   private select(businessId: string) {
@@ -126,11 +115,6 @@ export class AnnouncementService {
     if (error) throw error;
     requireRow(data);
   }
-}
-
-/** Sin permiso, la base de datos no da error: simplemente no cambia ninguna fila. */
-function requireRow(rows: unknown[]): void {
-  if (!rows.length) throw { code: 'no_rows', message: 'announcement_not_changed' };
 }
 
 function imagePath(businessId: string, id: string): string {

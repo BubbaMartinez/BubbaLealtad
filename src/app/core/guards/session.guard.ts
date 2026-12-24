@@ -23,7 +23,7 @@ export const visitorGuard: CanActivateFn = async () => {
 /** Dar sellos y canjear premios: el dueño o un cajero del negocio de /:slug. */
 export const operatorGuard = roleGuard(['owner', 'staff']);
 
-/** Publicar promociones y avisos: solo el dueño del negocio de /:slug. */
+/** Publicar promociones y editar la marca: solo el dueño del negocio de /:slug. */
 export const ownerGuard = roleGuard(['owner']);
 
 function roleGuard(roles: BusinessRole[]): CanActivateFn {

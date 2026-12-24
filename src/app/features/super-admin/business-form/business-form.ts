@@ -4,15 +4,15 @@ import {
   BUSINESS_TEMPLATES,
   BusinessTemplate,
 } from '../../../core/config/business-templates.config';
-import { THEME_PALETTES } from '../../../core/config/theme-palettes.config';
 import { BusinessAdminService, NewBusiness } from '../../../core/services/business-admin.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { PalettePicker } from '../../../shared/components/palette-picker';
 import { createErrorMessage } from './create-error-message';
 import { slugify } from './slugify';
 
 /** Alta de un negocio (RF-17). Al terminar abre su QR de mostrador. */
 @Component({
-  imports: [RouterLink],
+  imports: [PalettePicker, RouterLink],
   selector: 'app-business-form',
   templateUrl: './business-form.html',
 })
@@ -21,7 +21,6 @@ export class BusinessForm {
   private readonly router = inject(Router);
 
   protected readonly templates = BUSINESS_TEMPLATES;
-  protected readonly palettes = THEME_PALETTES;
   protected readonly host = location.host;
 
   protected readonly template = signal(BUSINESS_TEMPLATES[0]);

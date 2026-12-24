@@ -82,31 +82,10 @@
       </p>
     </div>
 
-    <fieldset>
-      <legend class="mb-2 font-semibold">Colores</legend>
-      <div class="grid grid-cols-2 gap-2">
-        @for (palette of palettes; track palette.id) {
-          <label class="chip justify-start">
-            <input
-              class="sr-only"
-              type="radio"
-              name="palette"
-              [checked]="form().themePaletteId === palette.id"
-              (change)="set({ themePaletteId: palette.id })"
-            />
-            <span
-              aria-hidden="true"
-              class="flex shrink-0 overflow-hidden rounded-full"
-              [attr.data-theme]="palette.id"
-            >
-              <span class="h-6 w-3 bg-primary"></span>
-              <span class="h-6 w-3 bg-accent"></span>
-            </span>
-            {{ palette.name }}
-          </label>
-        }
-      </div>
-    </fieldset>
+    <app-palette-picker
+      [selected]="form().themePaletteId"
+      (picked)="set({ themePaletteId: $event })"
+    />
 
     <label class="grid gap-1 font-semibold">
       Sellos para ganar el premio

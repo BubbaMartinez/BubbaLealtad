@@ -3,10 +3,15 @@
     @if (auth.userId()) {
       <a routerLink="/wallet" class="inline-block py-2 font-semibold underline">Mis tarjetas</a>
     }
-    <h1 class="mt-2 text-3xl font-bold text-balance break-words">{{ business().name }}</h1>
-    @if (business().slogan; as slogan) {
-      <p class="mt-1">{{ slogan }}</p>
-    }
+    <div class="mt-2 flex items-center gap-4">
+      <app-business-logo [url]="business().logoUrl" class="size-20" />
+      <div class="min-w-0">
+        <h1 class="text-3xl font-bold text-balance break-words">{{ business().name }}</h1>
+        @if (business().slogan; as slogan) {
+          <p class="mt-1 break-words">{{ slogan }}</p>
+        }
+      </div>
+    </div>
   </div>
 </header>
 
@@ -112,5 +117,22 @@
     }
   } @else {
     <p role="status" class="text-muted">Cargando tu tarjeta…</p>
+  }
+
+  @if (business().openingHours || business().whatsappLink || business().locationUrl) {
+    <section class="grid gap-3 rounded-2xl bg-surface p-5">
+      <h2 class="text-xl font-bold">Visítanos</h2>
+      @if (business().openingHours; as hours) {
+        <p class="break-words whitespace-pre-line">{{ hours }}</p>
+      }
+      @if (business().whatsappLink; as link) {
+        <a [href]="link" target="_blank" rel="noopener" class="btn btn-quiet">
+          Escribir por WhatsApp
+        </a>
+      }
+      @if (business().locationUrl; as link) {
+        <a [href]="link" target="_blank" rel="noopener" class="btn btn-quiet">Cómo llegar</a>
+      }
+    </section>
   }
 </main>

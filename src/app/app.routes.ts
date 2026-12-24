@@ -89,7 +89,7 @@ export const routes: Routes = [
     data: {
       heading: 'Tu cuenta no tiene permiso en este negocio',
       message:
-        'Los sellos y premios son para el dueño y sus cajeros; las promociones, solo para el dueño. Revisa con qué correo entraste.',
+        'Los sellos y premios son para el dueño y sus cajeros; las promociones y la marca, solo para el dueño. Revisa con qué correo entraste.',
     },
   },
   {
@@ -107,6 +107,12 @@ export const routes: Routes = [
     canActivate: [operatorGuard],
     resolve: { business: businessSlugResolver },
     loadComponent: () => import('./features/stamp-desk/stamp-desk').then((m) => m.StampDesk),
+  },
+  {
+    path: ':slug/admin/marca',
+    canActivate: [ownerGuard],
+    resolve: { business: businessSlugResolver },
+    loadComponent: () => import('./features/brand-form/brand-form').then((m) => m.BrandForm),
   },
   {
     path: ':slug/promos',
