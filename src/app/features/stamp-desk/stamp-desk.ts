@@ -1,18 +1,19 @@
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatCustomerCode, parseCustomerCode, readCustomerQr } from '../../core/customer-code';
+import { formatCode, parseCode, readQr } from '../../core/codes';
 import { Business } from '../../core/models/business.model';
 import { Customer, StampResult } from '../../core/models/loyalty.model';
 import { LoyaltyService } from '../../core/services/loyalty.service';
 import { QrScanner } from '../../shared/components/qr-scanner';
 import { StampGrid } from '../../shared/components/stamp-grid';
+import { RedeemReward } from './redeem-reward/redeem-reward';
 import { stampErrorMessage } from './stamp-error-message';
 
 type SelectedCustomer = Customer & { isNew: boolean };
 
-/** Mostrador del dueño o cajero: elegir cliente, confirmar sellos y ver el resultado (RF-11). */
+/** Mostrador del dueño o cajero: da sellos (RF-11) y canjea premios (RF-12) con un solo lector. */
 @Component({
-  imports: [QrScanner, RouterLink, StampGrid],
+  imports: [QrScanner, RedeemReward, RouterLink, StampGrid],
   selector: 'app-stamp-desk',
   templateUrl: './stamp-desk.html',
 })
@@ -22,17 +23,18 @@ export class StampDesk {
 
   /** El mismo límite que aplica grant_stamps(). */
   protected readonly maxStamps = 20;
-  protected readonly shortCode = formatCustomerCode;
+  protected readonly shortCode = formatCode;
 
   protected readonly scanning = signal(false);
   protected readonly query = signal('');
   protected readonly selected = signal<SelectedCustomer | null>(null);
+  protected readonly couponCode = signal<string | null>(null);
   protected readonly stamps = signal(1);
   protected readonly result = signal<(StampResult & { given: number }) | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
-  protected readonly typedCode = computed(() => parseCustomerCode(this.query()));
+  protected readonly typedCode = computed(() => parseCode(this.query()));
   protected readonly completesCard = computed(() => {
     const customer = this.selected();
     return (
@@ -56,11 +58,15 @@ export class StampDesk {
   }
 
   protected onScanned(text: string): void {
-    const code = readCustomerQr(text);
-    if (code) {
-      void this.openByCode(code);
+    const qr = readQr(text);
+    if (qr?.kind === 'reward') {
+      this.openCoupon(qr.code);
+    } else if (qr) {
+      void this.openByCode(qr.code);
     } else {
-      this.error.set('Ese QR no es de un cliente. Pídele que abra su tarjeta y te muestre su QR.');
+      this.error.set(
+        'Ese QR no es de un cliente ni de un premio. Pídele que abra su tarjeta y te lo muestre ahí.',
+      );
     }
   }
 
@@ -68,6 +74,12 @@ export class StampDesk {
     event.preventDefault();
     const code = this.typedCode();
     if (code) void this.openByCode(code);
+  }
+
+  protected openCoupon(code: string): void {
+    this.error.set('');
+    this.scanning.set(false);
+    this.couponCode.set(code);
   }
 
   protected select(customer: Customer, isNew = false): void {
@@ -96,6 +108,7 @@ export class StampDesk {
   protected restart(): void {
     this.result.set(null);
     this.selected.set(null);
+    this.couponCode.set(null);
     this.query.set('');
     this.error.set('');
     this.customers.reload();

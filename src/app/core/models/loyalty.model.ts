@@ -5,6 +5,19 @@ export type BusinessRole = 'owner' | 'staff' | 'customer';
 export interface Reward {
   id: string;
   title: string;
+  redeemCode: string;
+}
+
+/** Cupón como lo ve el dueño antes de canjearlo. */
+export interface Coupon {
+  title: string;
+  /** null: todavía disponible. */
+  redeemedAt: string | null;
+}
+
+export interface RedeemResult {
+  rewardTitle: string;
+  customerName: string;
 }
 
 /** Lo que una persona tiene en un negocio. */

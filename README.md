@@ -2,7 +2,7 @@
 
 Aplicación de lealtad para negocios a cero costo. Una sola app web instalable (PWA) para muchos negocios pequeños: cada uno tiene su liga (`/mi-cafe`), su marca, su tarjeta de sellos y sus promociones, y ninguno puede ver los datos de otro.
 
-**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Ya se puede entrar con correo o Google (requiere [configuración](docs/04-inicio-de-sesion.md)). El super admin ya puede dar de alta negocios y cada uno tiene su QR de mostrador para imprimir. El dueño da sellos con la cámara o buscando al cliente, y el cliente ve sus tarjetas. Falta canjear premios, publicar promociones y editar el negocio.
+**Estado:** la base está lista (pasos 1 a 4 de la guía), y la app ya apunta al proyecto de Supabase. Ya se puede entrar con correo o Google (requiere [configuración](docs/04-inicio-de-sesion.md)). El super admin ya puede dar de alta negocios y cada uno tiene su QR de mostrador para imprimir. El dueño da sellos con la cámara o buscando al cliente, y el cliente ve sus tarjetas. El dueño también canjea los premios. Falta publicar promociones y editar el negocio.
 
 ## Qué necesitas
 
@@ -46,10 +46,16 @@ El QR lleva la dirección desde la que abriste la app. Genera el que vas a impri
 ## Dar sellos
 
 1. El cliente escanea el QR del mostrador y entra. Queda vinculado al negocio y ve su tarjeta con su QR personal.
-2. El dueño abre la app con su correo, toca **Dar sellos** y luego **Escanear QR del cliente**. También puede buscarlo por nombre o código.
+2. El dueño abre la app con su correo, toca **Sellos y premios** y luego **Escanear QR del cliente o premio**. También puede buscarlo por nombre o código.
 3. Elige cuántos sellos y confirma. La tarjeta del cliente se actualiza sola en unos segundos.
 
 Solo el dueño o un cajero pueden dar sellos. El super admin no puede, salvo en los negocios donde también es dueño.
+
+## Canjear un premio
+
+1. El cliente abre su tarjeta y toca **Usar mi premio**. Aparece el QR de su cupón.
+2. El dueño lo escanea con el mismo botón que usa para dar sellos, o escribe el código.
+3. Revisa el premio y toca **Confirmar canje**. Cada cupón sirve una sola vez y solo en su negocio.
 
 ## Comandos
 

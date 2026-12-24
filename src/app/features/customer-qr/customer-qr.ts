@@ -2,11 +2,11 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeService } from '../../core/services/theme.service';
-import { CustomerCode } from '../../shared/components/customer-code';
+import { CodeCard } from '../../shared/components/code-card';
 
 /** QR personal del cliente, sin importar el negocio (RF-01). */
 @Component({
-  imports: [CustomerCode, RouterLink],
+  imports: [CodeCard, RouterLink],
   selector: 'app-customer-qr',
   template: `
     <main class="mx-auto grid max-w-md gap-5 p-6">
@@ -18,7 +18,7 @@ import { CustomerCode } from '../../shared/components/customer-code';
         Muéstralo en el mostrador para recibir tus sellos. Sirve en todos los negocios.
       </p>
       @if (auth.profile.hasValue()) {
-        <app-customer-code [code]="auth.profile.value().customerQrCode" />
+        <app-code-card kind="customer" [code]="auth.profile.value().customerQrCode" />
       } @else if (auth.profile.error()) {
         <p role="alert">No pudimos cargar tu QR. Revisa tu conexión a internet.</p>
         <button type="button" class="btn btn-quiet" (click)="auth.profile.reload()">

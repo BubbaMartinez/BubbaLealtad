@@ -4,7 +4,7 @@ import { cardNews } from './card-news';
 const card = (currentStamps: number, ...rewardIds: string[]): LoyaltyCard => ({
   role: 'customer',
   currentStamps,
-  rewards: rewardIds.map((id) => ({ id, title: 'Café gratis' })),
+  rewards: rewardIds.map((id) => ({ id, title: 'Café gratis', redeemCode: 'ABCD2345' })),
 });
 
 describe('cardNews', () => {
@@ -17,8 +17,11 @@ describe('cardNews', () => {
     expect(cardNews(card(4), card(0, 'r1'))).toContain('Ganaste: Café gratis');
   });
 
-  it('calla si nada cambió o si se canjeó un premio', () => {
+  it('calla si nada cambió', () => {
     expect(cardNews(card(2, 'r1'), card(2, 'r1'))).toBe('');
-    expect(cardNews(card(2, 'r1'), card(2))).toBe('');
+  });
+
+  it('avisa cuando le canjean un premio', () => {
+    expect(cardNews(card(2, 'r1'), card(2))).toContain('Premio canjeado: Café gratis');
   });
 });
