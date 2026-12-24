@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { BusinessAdminService } from '../../core/services/business-admin.service';
 import { SupabaseService } from '../../core/services/supabase.service';
 import { ThemeService } from '../../core/services/theme.service';
 
@@ -18,6 +19,16 @@ import { ThemeService } from '../../core/services/theme.service';
             <p>
               Entraste como {{ auth.profile.value().name || auth.profile.value().emailOrPhone }}.
             </p>
+            @if (auth.profile.value().globalRole === 'super_admin') {
+              <a routerLink="/super-admin" class="btn btn-primary">Administrar negocios</a>
+            }
+          }
+          @if (owned.hasValue()) {
+            @for (business of owned.value(); track business.slug) {
+              <a [routerLink]="['/', business.slug, 'qr']" class="btn btn-quiet">
+                QR de {{ business.name }}
+              </a>
+            }
           }
           <button type="button" class="btn btn-quiet" (click)="auth.signOut()">
             Cerrar sesión
@@ -37,6 +48,11 @@ import { ThemeService } from '../../core/services/theme.service';
 export class Home {
   protected readonly auth = inject(AuthService);
   protected readonly isConfigured = inject(SupabaseService).isConfigured;
+  private readonly businesses = inject(BusinessAdminService);
+  protected readonly owned = resource({
+    params: () => this.auth.userId() ?? undefined,
+    loader: ({ params: userId }) => this.businesses.listOwned(userId),
+  });
 
   constructor() {
     inject(ThemeService).reset();

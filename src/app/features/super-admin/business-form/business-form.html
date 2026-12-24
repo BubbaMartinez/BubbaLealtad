@@ -1,0 +1,164 @@
+<main class="mx-auto grid max-w-md gap-6 p-6">
+  <a routerLink="/super-admin" class="justify-self-start py-2 font-semibold underline">Negocios</a>
+  <h1 class="text-3xl font-bold text-balance">Alta de negocio</h1>
+
+  <form class="grid gap-6" (submit)="submit($event)">
+    <fieldset class="grid gap-2">
+      <legend class="mb-2 font-semibold">Giro</legend>
+      <div class="flex flex-wrap gap-2">
+        @for (option of templates; track option.name) {
+          <label class="chip">
+            <input
+              class="sr-only"
+              type="radio"
+              name="template"
+              [checked]="template() === option"
+              (change)="setTemplate(option)"
+            />
+            {{ option.name }}
+          </label>
+        }
+      </div>
+      <p class="text-sm text-muted">Llena los colores y el premio. Puedes cambiarlos abajo.</p>
+    </fieldset>
+
+    <label class="grid gap-1 font-semibold">
+      Nombre del negocio
+      <input
+        #name
+        class="field"
+        name="name"
+        autocomplete="off"
+        maxlength="80"
+        pattern=".*\S.*"
+        title="Escribe el nombre del negocio"
+        required
+        [value]="form().name"
+        (input)="setName(name.value)"
+      />
+    </label>
+
+    <div class="grid gap-1">
+      <label class="grid gap-1 font-semibold">
+        Liga
+        <input
+          #slug
+          class="field"
+          name="slug"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          minlength="3"
+          maxlength="40"
+          required
+          aria-describedby="slug-hint"
+          [value]="form().slug"
+          (change)="setSlug(slug.value); slug.value = form().slug"
+        />
+      </label>
+      <p id="slug-hint" class="text-sm break-words text-muted">
+        Su dirección será {{ host }}/{{ form().slug || 'mi-negocio' }}. Va dentro del QR, así que no
+        conviene cambiarla después de imprimirlo.
+      </p>
+    </div>
+
+    <div class="grid gap-1">
+      <label class="grid gap-1 font-semibold">
+        Correo del dueño
+        <input
+          #owner
+          class="field"
+          name="owner"
+          type="email"
+          autocomplete="off"
+          required
+          aria-describedby="owner-hint"
+          [value]="form().ownerEmail"
+          (input)="set({ ownerEmail: owner.value })"
+        />
+      </label>
+      <p id="owner-hint" class="text-sm text-muted">
+        Quien entre a la app con este correo será el dueño. Puede ser el tuyo.
+      </p>
+    </div>
+
+    <fieldset>
+      <legend class="mb-2 font-semibold">Colores</legend>
+      <div class="grid grid-cols-2 gap-2">
+        @for (palette of palettes; track palette.id) {
+          <label class="chip justify-start">
+            <input
+              class="sr-only"
+              type="radio"
+              name="palette"
+              [checked]="form().themePaletteId === palette.id"
+              (change)="set({ themePaletteId: palette.id })"
+            />
+            <span
+              aria-hidden="true"
+              class="flex shrink-0 overflow-hidden rounded-full"
+              [attr.data-theme]="palette.id"
+            >
+              <span class="h-6 w-3 bg-primary"></span>
+              <span class="h-6 w-3 bg-accent"></span>
+            </span>
+            {{ palette.name }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <label class="grid gap-1 font-semibold">
+      Sellos para ganar el premio
+      <input
+        #stamps
+        class="field"
+        name="stamps"
+        type="number"
+        inputmode="numeric"
+        min="2"
+        max="50"
+        required
+        [value]="form().stampsRequired"
+        (input)="set({ stampsRequired: stamps.valueAsNumber })"
+      />
+    </label>
+
+    <label class="grid gap-1 font-semibold">
+      Premio
+      <input
+        #reward
+        class="field"
+        name="reward"
+        autocomplete="off"
+        maxlength="80"
+        pattern=".*\S.*"
+        title="Escribe el premio"
+        required
+        [value]="form().rewardTitle"
+        (input)="set({ rewardTitle: reward.value })"
+      />
+    </label>
+
+    <label class="grid gap-1 font-semibold">
+      Detalle del premio (opcional)
+      <textarea
+        #description
+        class="field"
+        name="description"
+        rows="2"
+        maxlength="300"
+        [value]="form().rewardDescription"
+        (input)="set({ rewardDescription: description.value })"
+      ></textarea>
+    </label>
+
+    <div class="grid gap-2">
+      <p role="alert" class="font-semibold empty:hidden">{{ error() }}</p>
+      <button class="btn btn-primary" [disabled]="busy()">
+        {{ busy() ? 'Creando…' : 'Crear negocio y ver su QR' }}
+      </button>
+      <p class="text-sm text-muted">Empieza con 14 días de prueba.</p>
+    </div>
+  </form>
+</main>

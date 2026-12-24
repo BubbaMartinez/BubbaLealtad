@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { superAdminGuard } from './core/guards/super-admin.guard';
 import { businessSlugResolver } from './core/resolvers/business-slug.resolver';
 import { Home } from './features/home/home';
 import { StatusPage } from './shared/components/status-page';
@@ -14,6 +15,24 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
   {
+    path: 'super-admin',
+    canActivate: [superAdminGuard],
+    children: [
+      {
+        path: '',
+        title: 'Negocios',
+        loadComponent: () =>
+          import('./features/super-admin/business-list/business-list').then((m) => m.BusinessList),
+      },
+      {
+        path: 'nuevo',
+        title: 'Alta de negocio',
+        loadComponent: () =>
+          import('./features/super-admin/business-form/business-form').then((m) => m.BusinessForm),
+      },
+    ],
+  },
+  {
     path: 'negocio/no-encontrado',
     component: StatusPage,
     title: 'Negocio no encontrado',
@@ -27,14 +46,28 @@ export const routes: Routes = [
     component: StatusPage,
     title: 'Sin conexión',
     data: {
-      heading: 'No pudimos cargar el negocio',
+      heading: 'No pudimos cargar esta página',
       message: 'Revisa tu conexión a internet y vuelve a abrir la liga.',
+    },
+  },
+  {
+    path: 'negocio/sin-permiso',
+    component: StatusPage,
+    title: 'Sin permiso',
+    data: {
+      heading: 'Tu cuenta no puede abrir esta página',
+      message: 'Es solo para quien administra la plataforma. Revisa con qué correo entraste.',
     },
   },
   {
     path: ':slug',
     resolve: { business: businessSlugResolver },
     loadComponent: () => import('./features/storefront/storefront').then((m) => m.Storefront),
+  },
+  {
+    path: ':slug/qr',
+    resolve: { business: businessSlugResolver },
+    loadComponent: () => import('./features/qr-poster/qr-poster').then((m) => m.QrPoster),
   },
   {
     path: '**',

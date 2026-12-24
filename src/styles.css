@@ -105,3 +105,8 @@
 @utility field {
   @apply min-h-13 w-full rounded-xl border border-muted bg-surface px-3.5 py-2.5 font-normal text-text;
 }
+
+/* Opción de un grupo de radios; el input va adentro con sr-only. */
+@utility chip {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-muted bg-surface px-3.5 py-2 font-semibold has-checked:border-accent has-checked:bg-accent has-checked:text-accent-contrast has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-text;
+}

@@ -66,7 +66,7 @@ describe('rutas', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { text } = await open('/cafe-nube', { data: null, error: new Error('red') });
 
-    expect(text).toContain('No pudimos cargar el negocio');
+    expect(text).toContain('No pudimos cargar esta página');
   });
 
   it('sin Supabase configurado explica qué falta', async () => {
