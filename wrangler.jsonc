@@ -8,4 +8,6 @@
     // Rutas como /mi-cafe no son archivos: se responde con index.html.
     "not_found_handling": "single-page-application",
   },
+  // Cloudflare lo exige para publicar una versión de prueba de cada pull request.
+  "previews": {},
 }
