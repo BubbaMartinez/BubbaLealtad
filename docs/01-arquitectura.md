@@ -27,7 +27,7 @@ supabase/
 └── tests/           matriz de verificación de seguridad
 ```
 
-Las demás carpetas del documento 02 (`guards/`, `wallet/`, `business-admin/`, `super-admin/`) se crean cuando exista su contenido.
+Las demás carpetas del documento 02 se crean cuando exista su contenido.
 
 ## Qué pasa al abrir `/mi-cafe`
 
@@ -49,7 +49,10 @@ Los colores están en `src/styles.css`. Cada variable es también una clase de T
 | Variable extra `--color-accent-contrast`       | El texto blanco no se lee sobre el coral. Cada paleta define qué color va encima de su acento.                                                                          |
 | Los saldos no se guardan en caché              | El Service Worker solo guarda la app, no las respuestas de Supabase. La estrategia `freshness` mostraría un saldo viejo con red lenta, y en caja eso causa discusiones. |
 | Cloudflare Workers en vez de Pages             | Cloudflare ya recomienda Workers para proyectos nuevos conectados a GitHub. También es gratis y la configuración queda en el repositorio.                               |
-| Librerías de QR y compresión aún no incluidas  | `html5-qrcode`, `qrcode` y `browser-image-compression` se instalan con la pantalla que las usa.                                                                         |
+| Lector de QR `html5-qrcode`                    | Es el que pide el documento y lee tanto en Android como en iPhone. Se descarga solo al abrir la cámara.                                                                 |
+| El QR del cliente dice `CLIENTE` y su código   | Así el lector lo distingue del QR de mostrador y, después, del cupón de premio.                                                                                         |
+| La tarjeta abierta se consulta cada 5 segundos | El cliente ve llegar sus sellos sin recargar. Se detiene con la página oculta. Supabase Realtime sería más inmediato, pero requiere cambiar la base de datos.           |
+| Compresión de imágenes aún no incluida         | `browser-image-compression` se instala con la pantalla que la usa.                                                                                                      |
 
 ## Publicación
 

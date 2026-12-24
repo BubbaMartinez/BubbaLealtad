@@ -1,0 +1,144 @@
+<header class="bg-primary px-6 py-4 text-primary-contrast">
+  <div class="mx-auto max-w-md">
+    <a routerLink="/wallet" class="inline-block py-2 font-semibold underline">Inicio</a>
+    <h1 class="text-2xl font-bold text-balance break-words">Dar sellos en {{ business().name }}</h1>
+  </div>
+</header>
+
+<main class="mx-auto grid max-w-md gap-5 p-6">
+  <p role="alert" class="font-semibold empty:hidden">{{ error() }}</p>
+  @if (business().planStatus === 'suspended') {
+    <p class="rounded-2xl border border-muted p-4">
+      <strong>Negocio suspendido.</strong> No puedes dar sellos por ahora. Tus clientes y sus sellos
+      se conservan.
+    </p>
+  } @else if (result(); as done) {
+    <section role="status" class="grid gap-4 rounded-2xl bg-surface p-5">
+      <h2 class="text-2xl font-bold text-balance break-words">
+        {{ stampsText(done.given) }} para {{ done.customerName || 'tu cliente' }}
+      </h2>
+      @if (done.rewardsIssued) {
+        <p class="rounded-xl bg-accent p-4 font-bold text-accent-contrast">
+          {{
+            done.rewardsIssued === 1 ? 'Ganó un premio' : 'Ganó ' + done.rewardsIssued + ' premios'
+          }}:
+          {{ business().rewardTitle }}
+        </p>
+      }
+      <app-stamp-grid [current]="done.currentStamps" [required]="done.stampsRequired" />
+      <p>Ahora lleva {{ done.currentStamps }} de {{ done.stampsRequired }}.</p>
+    </section>
+    <button type="button" class="btn btn-primary" (click)="restart()">
+      Atender a otro cliente
+    </button>
+  } @else if (selected(); as customer) {
+    <section class="grid gap-5 rounded-2xl bg-surface p-5">
+      <div>
+        <h2 class="text-2xl font-bold break-words">{{ customer.name || 'Cliente nuevo' }}</h2>
+        <p class="text-muted">
+          @if (customer.isNew) {
+            Código {{ shortCode(customer.code) }}. Al darle su sello quedará en tu lista de
+            clientes.
+          } @else {
+            Lleva {{ customer.currentStamps }} de {{ business().stampsRequired }} sellos
+          }
+        </p>
+      </div>
+      <div class="flex items-center justify-center gap-6">
+        <button
+          type="button"
+          class="size-15 rounded-full border border-muted text-3xl disabled:opacity-40"
+          aria-label="Quitar un sello"
+          [disabled]="stamps() <= 1 || busy()"
+          (click)="stamps.set(stamps() - 1)"
+        >
+          −
+        </button>
+        <p aria-live="polite" class="min-w-16 text-center text-6xl font-bold">{{ stamps() }}</p>
+        <button
+          type="button"
+          class="size-15 rounded-full border border-muted text-3xl disabled:opacity-40"
+          aria-label="Agregar un sello"
+          [disabled]="stamps() >= maxStamps || busy()"
+          (click)="stamps.set(stamps() + 1)"
+        >
+          +
+        </button>
+      </div>
+      @if (completesCard()) {
+        <p class="font-semibold">Con esto gana: {{ business().rewardTitle }}</p>
+      }
+      <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="grant(customer)">
+        Dar {{ stampsText(stamps()) }}
+      </button>
+      <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="restart()">
+        Cancelar
+      </button>
+    </section>
+  } @else {
+    @if (scanning()) {
+      <app-qr-scanner (scanned)="onScanned($event)" />
+      <button type="button" class="btn btn-quiet" (click)="scanning.set(false)">
+        Cerrar cámara
+      </button>
+    } @else {
+      <button type="button" class="btn btn-primary min-h-24 text-xl" (click)="startScan()">
+        Escanear QR del cliente
+      </button>
+    }
+
+    <form class="grid gap-3" (submit)="useTypedCode($event)">
+      <label class="grid gap-1 font-semibold">
+        O busca por nombre o código
+        <input
+          #search
+          class="field"
+          type="search"
+          autocomplete="off"
+          [value]="query()"
+          (input)="query.set(search.value)"
+        />
+      </label>
+      @if (typedCode(); as code) {
+        <button class="btn btn-quiet" [disabled]="busy()">
+          Usar el código {{ shortCode(code) }}
+        </button>
+      }
+    </form>
+
+    @if (customers.error()) {
+      <p role="alert">No pudimos cargar tus clientes. Revisa tu conexión a internet.</p>
+      <button type="button" class="btn btn-quiet" (click)="customers.reload()">Reintentar</button>
+    } @else if (customers.hasValue()) {
+      <ul class="grid gap-2">
+        @for (customer of customers.value(); track customer.code) {
+          <li>
+            <button
+              type="button"
+              class="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl bg-surface px-4 py-2 text-left"
+              (click)="select(customer)"
+            >
+              <span class="min-w-0">
+                <strong class="block break-words">{{ customer.name || 'Sin nombre' }}</strong>
+                <span class="text-sm text-muted">{{ shortCode(customer.code) }}</span>
+              </span>
+              <span class="shrink-0">
+                {{ customer.currentStamps }} de {{ business().stampsRequired }}
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="text-muted">
+            {{
+              query().trim()
+                ? 'Ningún cliente tuyo coincide. Si es nuevo, escanea su QR o escribe su código.'
+                : 'Aún no tienes clientes. Pídeles que escaneen el QR de tu mostrador.'
+            }}
+          </li>
+        }
+      </ul>
+    } @else {
+      <p role="status" class="text-muted">Buscando…</p>
+    }
+  }
+</main>

@@ -1,0 +1,76 @@
+<main class="mx-auto grid max-w-md gap-5 p-6">
+  <h1 class="text-3xl font-bold">Mis tarjetas</h1>
+
+  @if (memberships.error()) {
+    <p role="alert">No pudimos cargar tus tarjetas. Revisa tu conexión a internet.</p>
+    <button type="button" class="btn btn-quiet" (click)="memberships.reload()">Reintentar</button>
+  } @else if (!memberships.hasValue()) {
+    <p role="status" class="text-muted">Cargando tus tarjetas…</p>
+  } @else {
+    @if (cards().length) {
+      <ul class="grid gap-3">
+        @for (card of cards(); track card.business.id) {
+          <li [attr.data-theme]="card.business.themePaletteId">
+            <a
+              [routerLink]="['/', card.business.slug]"
+              class="grid gap-2 rounded-2xl bg-primary p-5 text-primary-contrast"
+            >
+              <span class="text-xl font-bold break-words">{{ card.business.name }}</span>
+              <span
+                aria-hidden="true"
+                class="h-2.5 overflow-hidden rounded-full bg-primary-contrast/25"
+              >
+                <span
+                  class="block h-full rounded-full bg-primary-contrast"
+                  [style.width.%]="(card.currentStamps / card.business.stampsRequired) * 100"
+                ></span>
+              </span>
+              <span>
+                {{ card.currentStamps }} de {{ card.business.stampsRequired }} sellos
+                @if (card.rewards.length; as count) {
+                  <strong class="block">
+                    {{ count === 1 ? '1 premio ganado' : count + ' premios ganados' }}
+                  </strong>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-muted">
+        Aún no tienes tarjetas. Escanea con la cámara de tu celular el QR del mostrador de un
+        negocio para abrir la primera.
+      </p>
+    }
+    <a routerLink="/wallet/qr" class="btn btn-primary">Mostrar mi QR</a>
+
+    @for (item of operated(); track item.business.id) {
+      <section class="grid gap-3 border-t border-muted/40 pt-5">
+        <h2 class="text-xl font-bold break-words">
+          {{ item.role === 'owner' ? 'Tu negocio' : 'Trabajas en' }}: {{ item.business.name }}
+        </h2>
+        <div class="grid grid-cols-2 gap-3">
+          <a [routerLink]="['/', item.business.slug, 'admin']" class="btn btn-primary"
+            >Dar sellos</a
+          >
+          <a [routerLink]="['/', item.business.slug, 'qr']" class="btn btn-quiet"
+            >QR de mostrador</a
+          >
+        </div>
+      </section>
+    }
+  }
+
+  <section class="grid gap-3 border-t border-muted/40 pt-5">
+    @if (auth.profile.hasValue()) {
+      @if (auth.profile.value().globalRole === 'super_admin') {
+        <a routerLink="/super-admin" class="btn btn-quiet">Administrar negocios</a>
+      }
+      <p class="break-words text-muted">
+        Entraste como {{ auth.profile.value().name || auth.profile.value().emailOrPhone }}.
+      </p>
+    }
+    <button type="button" class="btn btn-quiet" (click)="signOut()">Cerrar sesión</button>
+  </section>
+</main>

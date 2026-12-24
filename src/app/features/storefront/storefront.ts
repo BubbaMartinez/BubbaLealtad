@@ -1,44 +1,77 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Business } from '../../core/models/business.model';
+import { LoyaltyCard } from '../../core/models/loyalty.model';
 import { AuthService } from '../../core/services/auth.service';
+import { LoyaltyService } from '../../core/services/loyalty.service';
+import { CustomerCode } from '../../shared/components/customer-code';
+import { StampGrid } from '../../shared/components/stamp-grid';
+import { cardNews } from './card-news';
 
-/** Portada provisional del negocio: comprueba que /:slug carga su marca. */
+/** Cada cuánto se revisa el saldo mientras el cliente muestra su QR. */
+const REFRESH_MS = 5000;
+
+/** Página del negocio: su premio y, con sesión, la tarjeta y el QR del cliente. */
 @Component({
-  imports: [RouterLink],
+  imports: [CustomerCode, RouterLink, StampGrid],
   selector: 'app-storefront',
-  template: `
-    <header class="bg-primary px-6 py-8 text-primary-contrast">
-      <div class="mx-auto max-w-md">
-        <h1 class="text-3xl font-bold text-balance">{{ business().name }}</h1>
-        @if (business().slogan; as slogan) {
-          <p class="mt-1">{{ slogan }}</p>
-        }
-      </div>
-    </header>
-    <main class="mx-auto grid max-w-md gap-4 p-6">
-      <section class="rounded-2xl bg-surface p-5">
-        <h2 class="text-xl font-bold">{{ business().rewardTitle }}</h2>
-        <p class="mt-1 text-muted">Al juntar {{ business().stampsRequired }} sellos.</p>
-        @if (business().rewardDescription; as description) {
-          <p class="mt-3">{{ description }}</p>
-        }
-      </section>
-      @if (auth.userId() === null) {
-        <a
-          routerLink="/login"
-          [queryParams]="{ returnUrl: '/' + business().slug }"
-          class="btn btn-primary"
-        >
-          Entrar para juntar sellos
-        </a>
-      } @else if (auth.profile.hasValue()) {
-        <p class="text-muted">Entraste como {{ auth.profile.value().name }}.</p>
-      }
-    </main>
-  `,
+  templateUrl: './storefront.html',
 })
 export class Storefront {
   protected readonly auth = inject(AuthService);
+  private readonly loyalty = inject(LoyaltyService);
   readonly business = input.required<Business>();
+
+  protected readonly card = resource({
+    params: () => {
+      const userId = this.auth.userId();
+      return userId ? { businessId: this.business().id, userId } : undefined;
+    },
+    loader: ({ params }) => this.openCard(params.businessId, params.userId),
+  });
+
+  /** Aviso de los sellos o premios que llegaron con la página abierta. */
+  protected readonly news = signal('');
+
+  constructor() {
+    let previous: LoyaltyCard | undefined;
+    effect(() => {
+      if (!this.card.hasValue()) return;
+      const current = this.card.value();
+      const text = previous && cardNews(previous, current);
+      if (text) this.news.set(text);
+      previous = current;
+    });
+
+    const refresh = () => void this.refresh();
+    const timer = setInterval(refresh, REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    });
+  }
+
+  /** Abrir la página de un negocio, por ejemplo desde su QR, vincula al cliente. */
+  private async openCard(businessId: string, userId: string): Promise<LoyaltyCard> {
+    const card = await this.loyalty.loadCard(businessId, userId);
+    if (card.role) return card;
+    await this.loyalty.join(businessId, userId);
+    return { ...card, role: 'customer' };
+  }
+
+  /** Actualiza sin mostrar "Cargando" ni borrar la tarjeta si falla la red. */
+  private async refresh(): Promise<void> {
+    const userId = this.auth.userId();
+    if (document.visibilityState !== 'visible' || !userId || !this.card.hasValue()) return;
+    const businessId = this.business().id;
+    try {
+      const latest = await this.loyalty.loadCard(businessId, userId);
+      // Mientras respondía pudo cambiar de negocio o cerrar sesión.
+      if (this.business().id !== businessId || this.auth.userId() !== userId) return;
+      this.card.set(latest);
+    } catch (error) {
+      console.warn('No se pudo actualizar la tarjeta', error);
+    }
+  }
 }
