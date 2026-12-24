@@ -2,9 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { ThemePaletteId } from '../config/theme-palettes.config';
 import {
   BusinessRole,
+  Coupon,
   Customer,
   LoyaltyCard,
   Membership,
+  RedeemResult,
   Reward,
   StampResult,
 } from '../models/loyalty.model';
@@ -13,9 +15,15 @@ import { SupabaseService } from './supabase.service';
 /** search_customers() devuelve como máximo esta cantidad. */
 const SEARCH_LIMIT = 50;
 
+interface RewardRow {
+  id: string;
+  reward_title: string;
+  redeem_code: string;
+}
+
 interface CardRow {
   loyalty_cards: { current_stamps: number }[];
-  rewards: { id: string; reward_title: string }[];
+  rewards: RewardRow[];
 }
 
 interface MembershipRow {
@@ -55,7 +63,7 @@ export class LoyaltyService {
     const { data, error } = await this.supabase.client
       .from('businesses')
       .select(
-        'business_memberships(role), loyalty_cards(current_stamps), rewards(id, reward_title)',
+        'business_memberships(role), loyalty_cards(current_stamps), rewards(id, reward_title, redeem_code)',
       )
       .eq('id', businessId)
       .eq('business_memberships.user_id', userId)
@@ -88,7 +96,7 @@ export class LoyaltyService {
       .from('business_memberships')
       .select(
         'role, businesses(id, slug, name, theme_palette_id, stamps_required, ' +
-          'loyalty_cards(current_stamps), rewards(id, reward_title))',
+          'loyalty_cards(current_stamps), rewards(id, reward_title, redeem_code))',
       )
       .eq('user_id', userId)
       .eq('businesses.loyalty_cards.user_id', userId)
@@ -163,6 +171,29 @@ export class LoyaltyService {
     };
   }
 
+  /** Cupón de este negocio. Solo el dueño puede leerlo; para los demás es null. */
+  async findReward(businessId: string, code: string): Promise<Coupon | null> {
+    const { data, error } = await this.supabase.client
+      .from('rewards')
+      .select('reward_title, redeemed_at')
+      .eq('business_id', businessId)
+      .eq('redeem_code', code)
+      .maybeSingle<{ reward_title: string; redeemed_at: string | null }>();
+    if (error) throw error;
+    return data && { title: data.reward_title, redeemedAt: data.redeemed_at };
+  }
+
+  /** Canjea el cupón. La base de datos garantiza que ocurra una sola vez. */
+  async redeemReward(businessId: string, code: string): Promise<RedeemResult> {
+    const { data, error } = await this.supabase.client.rpc('redeem_reward', {
+      p_business_id: businessId,
+      p_redeem_code: code,
+    });
+    if (error) throw error;
+    const row = data as { reward_title: string; customer_name: string };
+    return { rewardTitle: row.reward_title, customerName: row.customer_name };
+  }
+
   private async fetchCustomers(businessId: string, query: string): Promise<Customer[]> {
     const { data, error } = await this.supabase.client.rpc('search_customers', {
       p_business_id: businessId,
@@ -177,8 +208,8 @@ export class LoyaltyService {
   }
 }
 
-function toReward(row: { id: string; reward_title: string }): Reward {
-  return { id: row.id, title: row.reward_title };
+function toReward(row: RewardRow): Reward {
+  return { id: row.id, title: row.reward_title, redeemCode: row.redeem_code };
 }
 
 /** Minúsculas y sin acentos, para comparar nombres. */

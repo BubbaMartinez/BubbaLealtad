@@ -50,7 +50,7 @@ Los colores están en `src/styles.css`. Cada variable es también una clase de T
 | Los saldos no se guardan en caché              | El Service Worker solo guarda la app, no las respuestas de Supabase. La estrategia `freshness` mostraría un saldo viejo con red lenta, y en caja eso causa discusiones. |
 | Cloudflare Workers en vez de Pages             | Cloudflare ya recomienda Workers para proyectos nuevos conectados a GitHub. También es gratis y la configuración queda en el repositorio.                               |
 | Lector de QR `html5-qrcode`                    | Es el que pide el documento y lee tanto en Android como en iPhone. Se descarga solo al abrir la cámara.                                                                 |
-| El QR del cliente dice `CLIENTE` y su código   | Así el lector lo distingue del QR de mostrador y, después, del cupón de premio.                                                                                         |
+| El QR dice `CLIENTE` o `PREMIO` y su código    | Así un solo lector sirve para dar sellos y canjear, y no confunde el QR del mostrador.                                                                                  |
 | La tarjeta abierta se consulta cada 5 segundos | El cliente ve llegar sus sellos sin recargar. Se detiene con la página oculta. Supabase Realtime sería más inmediato, pero requiere cambiar la base de datos.           |
 | Compresión de imágenes aún no incluida         | `browser-image-compression` se instala con la pantalla que la usa.                                                                                                      |
 

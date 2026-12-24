@@ -13,8 +13,8 @@
 <main class="mx-auto grid max-w-md gap-4 p-6">
   @if (business().planStatus === 'suspended') {
     <p class="rounded-2xl border border-muted p-4">
-      <strong>Este negocio está en pausa.</strong> Por ahora no da sellos. Los que ya tienes se
-      conservan.
+      <strong>Este negocio está en pausa.</strong> Por ahora no da sellos ni entrega premios. Los
+      que ya tienes se conservan.
     </p>
   }
 
@@ -61,22 +61,38 @@
         <h2 class="text-xl font-bold">
           {{ card.value().rewards.length === 1 ? 'Ganaste un premio' : 'Ganaste estos premios' }}
         </h2>
-        <ul class="mt-1">
+        <ul class="mt-3 grid gap-4">
           @for (reward of card.value().rewards; track reward.id) {
-            <li class="break-words">{{ reward.title }}</li>
+            <li class="grid gap-3">
+              <p class="break-words">{{ reward.title }}</p>
+              @if (reward.id === openRewardId()) {
+                <app-code-card kind="reward" [code]="reward.redeemCode" />
+                <p class="text-center text-sm">
+                  Muéstralo en {{ business().name }}. Solo se usa una vez.
+                </p>
+                <button type="button" class="btn btn-quiet" (click)="openRewardId.set(null)">
+                  Ocultar premio
+                </button>
+              } @else {
+                <button type="button" class="btn btn-primary" (click)="openRewardId.set(reward.id)">
+                  Usar mi premio
+                </button>
+              }
+            </li>
           }
         </ul>
       </section>
     }
     @if (card.value().role === 'owner' || card.value().role === 'staff') {
       <a [routerLink]="['/', business().slug, 'admin']" class="btn btn-primary">
-        Dar sellos a clientes
+        Dar sellos y canjear premios
       </a>
     }
-    @if (auth.profile.hasValue()) {
+    <!-- Un solo QR a la vista, para que en el mostrador no lean el equivocado. -->
+    @if (auth.profile.hasValue() && !openReward()) {
       <section class="grid gap-3 rounded-2xl bg-surface p-5">
         <h2 class="text-center text-xl font-bold">Muestra tu QR para recibir sellos</h2>
-        <app-customer-code [code]="auth.profile.value().customerQrCode" />
+        <app-code-card kind="customer" [code]="auth.profile.value().customerQrCode" />
       </section>
     }
   } @else {

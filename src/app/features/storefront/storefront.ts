@@ -1,10 +1,19 @@
-import { Component, DestroyRef, effect, inject, input, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  resource,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Business } from '../../core/models/business.model';
 import { LoyaltyCard } from '../../core/models/loyalty.model';
 import { AuthService } from '../../core/services/auth.service';
 import { LoyaltyService } from '../../core/services/loyalty.service';
-import { CustomerCode } from '../../shared/components/customer-code';
+import { CodeCard } from '../../shared/components/code-card';
 import { StampGrid } from '../../shared/components/stamp-grid';
 import { cardNews } from './card-news';
 
@@ -13,7 +22,7 @@ const REFRESH_MS = 5000;
 
 /** Página del negocio: su premio y, con sesión, la tarjeta y el QR del cliente. */
 @Component({
-  imports: [CustomerCode, RouterLink, StampGrid],
+  imports: [CodeCard, RouterLink, StampGrid],
   selector: 'app-storefront',
   templateUrl: './storefront.html',
 })
@@ -32,6 +41,14 @@ export class Storefront {
 
   /** Aviso de los sellos o premios que llegaron con la página abierta. */
   protected readonly news = signal('');
+
+  /** Premio cuyo QR se está mostrando. Si ya se canjeó, deja de estar en la tarjeta. */
+  protected readonly openRewardId = signal<string | null>(null);
+  protected readonly openReward = computed(() =>
+    this.card.hasValue()
+      ? this.card.value().rewards.find((reward) => reward.id === this.openRewardId())
+      : undefined,
+  );
 
   constructor() {
     let previous: LoyaltyCard | undefined;

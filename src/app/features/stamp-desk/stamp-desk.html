@@ -1,7 +1,9 @@
 <header class="bg-primary px-6 py-4 text-primary-contrast">
   <div class="mx-auto max-w-md">
     <a routerLink="/wallet" class="inline-block py-2 font-semibold underline">Inicio</a>
-    <h1 class="text-2xl font-bold text-balance break-words">Dar sellos en {{ business().name }}</h1>
+    <h1 class="text-2xl font-bold text-balance break-words">
+      Sellos y premios de {{ business().name }}
+    </h1>
   </div>
 </header>
 
@@ -9,8 +11,8 @@
   <p role="alert" class="font-semibold empty:hidden">{{ error() }}</p>
   @if (business().planStatus === 'suspended') {
     <p class="rounded-2xl border border-muted p-4">
-      <strong>Negocio suspendido.</strong> No puedes dar sellos por ahora. Tus clientes y sus sellos
-      se conservan.
+      <strong>Negocio suspendido.</strong> No puedes dar sellos ni canjear premios por ahora. Tus
+      clientes, sus sellos y sus premios se conservan.
     </p>
   } @else if (result(); as done) {
     <section role="status" class="grid gap-4 rounded-2xl bg-surface p-5">
@@ -31,6 +33,8 @@
     <button type="button" class="btn btn-primary" (click)="restart()">
       Atender a otro cliente
     </button>
+  } @else if (couponCode(); as code) {
+    <app-redeem-reward [business]="business()" [code]="code" (closed)="restart()" />
   } @else if (selected(); as customer) {
     <section class="grid gap-5 rounded-2xl bg-surface p-5">
       <div>
@@ -83,7 +87,7 @@
       </button>
     } @else {
       <button type="button" class="btn btn-primary min-h-24 text-xl" (click)="startScan()">
-        Escanear QR del cliente
+        Escanear QR del cliente o premio
       </button>
     }
 
@@ -100,9 +104,18 @@
         />
       </label>
       @if (typedCode(); as code) {
-        <button class="btn btn-quiet" [disabled]="busy()">
-          Usar el código {{ shortCode(code) }}
-        </button>
+        <p class="font-semibold">¿De qué es el código {{ shortCode(code) }}?</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button class="btn btn-quiet" [disabled]="busy()">De un cliente</button>
+          <button
+            type="button"
+            class="btn btn-quiet"
+            [disabled]="busy()"
+            (click)="openCoupon(code)"
+          >
+            De un premio
+          </button>
+        </div>
       }
     </form>
 
