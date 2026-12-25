@@ -1,4 +1,9 @@
+# La política de contenido solo deja cargar lo propio y lo de Supabase. Si cambia el
+# proyecto de Supabase o se agrega un servicio externo, hay que actualizarla aquí.
+# 'wasm-unsafe-eval' es para comprimir imágenes; 'unsafe-inline' solo aplica a estilos.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://skoylsqvtarlbnecpydp.supabase.co; connect-src 'self' https://skoylsqvtarlbnecpydp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

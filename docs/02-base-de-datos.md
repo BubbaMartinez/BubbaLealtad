@@ -10,6 +10,7 @@ El SQL vive en `supabase/migrations/` y es la única fuente; aquí se explica. U
 | `…04_storage`       | Bucket `business-assets` (solo WebP, 150 KB) y quién puede subir      |
 | `…05_onboarding`    | `create_business`, `list_businesses` e invitaciones de dueños         |
 | `…06_metrics`       | `business_metrics` y `platform_metrics`                               |
+| `…07_no_passwords`  | Descarta toda contraseña: solo se entra con correo o Google           |
 
 ## Diagrama
 

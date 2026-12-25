@@ -19,9 +19,9 @@ import { drawPoster } from './draw-poster';
             Negocios
           </a>
         }
-        <h1 class="text-3xl font-bold text-balance">QR de {{ business().name }}</h1>
+        <h1 class="text-3xl font-bold text-balance wrap-anywhere">QR de {{ business().name }}</h1>
         <p class="text-muted">Imprímelo y ponlo en el mostrador. Abre esta liga:</p>
-        <a [routerLink]="['/', business().slug]" class="font-semibold break-all underline">
+        <a [routerLink]="['/', business().slug]" class="py-2 font-semibold break-all underline">
           {{ url() }}
         </a>
       </div>

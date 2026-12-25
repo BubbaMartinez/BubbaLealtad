@@ -8,9 +8,12 @@ create table auth.users (
   id uuid primary key,
   email text,
   phone text,
+  encrypted_password text,
   email_confirmed_at timestamptz,
   raw_user_meta_data jsonb
 );
+create table auth.sessions (id uuid primary key);
+create table auth.mfa_amr_claims (session_id uuid, authentication_method text);
 create function auth.uid() returns uuid language sql stable as $$
   select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;
 $$;

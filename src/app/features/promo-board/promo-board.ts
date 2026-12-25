@@ -14,7 +14,7 @@ import { PromoCard } from '../../shared/components/promo-card';
       <div class="mx-auto max-w-md">
         <a
           [routerLink]="['/', business().slug]"
-          class="inline-block py-2 font-semibold break-words underline"
+          class="inline-block py-2 font-semibold wrap-anywhere underline"
         >
           {{ business().name }}
         </a>
