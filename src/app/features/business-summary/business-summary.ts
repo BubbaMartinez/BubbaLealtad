@@ -14,7 +14,7 @@ import { BusinessMetricsGrid } from '../../shared/components/business-metrics-gr
     <header class="bg-primary px-6 py-4 text-primary-contrast">
       <div class="mx-auto max-w-md">
         <a routerLink="/wallet" class="inline-block py-2 font-semibold underline">Inicio</a>
-        <h1 class="text-2xl font-bold text-balance break-words">
+        <h1 class="text-2xl font-bold text-balance wrap-anywhere">
           Resumen de {{ business().name }}
         </h1>
       </div>

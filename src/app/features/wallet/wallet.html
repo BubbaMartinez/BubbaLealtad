@@ -17,7 +17,9 @@
             >
               <span class="flex items-center gap-3">
                 <app-business-logo [url]="card.business.logoUrl" class="size-12" />
-                <span class="min-w-0 text-xl font-bold break-words">{{ card.business.name }}</span>
+                <span class="min-w-0 text-xl font-bold wrap-anywhere">{{
+                  card.business.name
+                }}</span>
               </span>
               <span
                 aria-hidden="true"
@@ -50,7 +52,7 @@
 
     @for (item of operated(); track item.business.id) {
       <section class="grid gap-3 border-t border-muted/40 pt-5">
-        <h2 class="text-xl font-bold break-words">
+        <h2 class="text-xl font-bold wrap-anywhere">
           {{ item.role === 'owner' ? 'Tu negocio' : 'Trabajas en' }}: {{ item.business.name }}
         </h2>
         <a [routerLink]="['/', item.business.slug, 'admin']" class="btn btn-primary">
@@ -77,7 +79,7 @@
       @if (auth.profile.value().globalRole === 'super_admin') {
         <a routerLink="/super-admin" class="btn btn-quiet">Administrar negocios</a>
       }
-      <p class="break-words text-muted">
+      <p class="wrap-anywhere text-muted">
         Entraste como {{ auth.profile.value().name || auth.profile.value().emailOrPhone }}.
       </p>
     }

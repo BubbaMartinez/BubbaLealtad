@@ -6,9 +6,9 @@
     <div class="mt-2 flex items-center gap-4">
       <app-business-logo [url]="business().logoUrl" class="size-20" />
       <div class="min-w-0">
-        <h1 class="text-3xl font-bold text-balance break-words">{{ business().name }}</h1>
+        <h1 class="text-3xl font-bold text-balance wrap-anywhere">{{ business().name }}</h1>
         @if (business().slogan; as slogan) {
-          <p class="mt-1 break-words">{{ slogan }}</p>
+          <p class="mt-1 wrap-anywhere">{{ slogan }}</p>
         }
       </div>
     </div>
@@ -41,7 +41,7 @@
       />
     }
     <div>
-      <h2 class="text-xl font-bold text-balance break-words">{{ business().rewardTitle }}</h2>
+      <h2 class="text-xl font-bold text-balance wrap-anywhere">{{ business().rewardTitle }}</h2>
       <p class="mt-1 text-muted">Al juntar {{ business().stampsRequired }} sellos.</p>
       @if (business().rewardDescription; as description) {
         <p class="mt-3">{{ description }}</p>
@@ -55,7 +55,7 @@
       class="rounded-2xl border border-muted bg-surface p-5"
     >
       <span class="font-bold underline">Promociones y avisos</span>
-      <span class="mt-1 block break-words">
+      <span class="mt-1 block wrap-anywhere">
         {{ promos.value()[0].title }}
         @if (promos.value().length > 1) {
           <span class="text-muted">y {{ promos.value().length - 1 }} más</span>
@@ -84,7 +84,7 @@
         <ul class="mt-3 grid gap-4">
           @for (reward of card.value().rewards; track reward.id) {
             <li class="grid gap-3">
-              <p class="break-words">{{ reward.title }}</p>
+              <p class="wrap-anywhere">{{ reward.title }}</p>
               @if (reward.id === openRewardId()) {
                 <app-code-card kind="reward" [code]="reward.redeemCode" />
                 <p class="text-center text-sm">
@@ -123,7 +123,7 @@
     <section class="grid gap-3 rounded-2xl bg-surface p-5">
       <h2 class="text-xl font-bold">Visítanos</h2>
       @if (business().openingHours; as hours) {
-        <p class="break-words whitespace-pre-line">{{ hours }}</p>
+        <p class="wrap-anywhere whitespace-pre-line">{{ hours }}</p>
       }
       @if (business().whatsappLink; as link) {
         <a [href]="link" target="_blank" rel="noopener" class="btn btn-quiet">

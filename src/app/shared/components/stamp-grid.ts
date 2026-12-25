@@ -4,7 +4,7 @@ import { Component, computed, input } from '@angular/core';
 @Component({
   selector: 'app-stamp-grid',
   template: `
-    <ul
+    <div
       role="img"
       [attr.aria-label]="filled() + ' de ' + required() + ' sellos'"
       class="grid gap-2.5"
@@ -12,7 +12,7 @@ import { Component, computed, input } from '@angular/core';
     >
       @for (slot of slots(); track slot.number) {
         @if (slot.stamped) {
-          <li class="aspect-square text-accent" [style.rotate.deg]="slot.tilt">
+          <div class="aspect-square text-accent" [style.rotate.deg]="slot.tilt">
             <svg viewBox="0 0 60 60" fill="none" stroke="currentColor" class="stamp size-full">
               <circle cx="30" cy="30" r="27" stroke-width="3.5" />
               <circle cx="30" cy="30" r="21.5" stroke-width="1.5" stroke-dasharray="2.6 2" />
@@ -23,9 +23,9 @@ import { Component, computed, input } from '@angular/core';
                 stroke-linejoin="round"
               />
             </svg>
-          </li>
+          </div>
         } @else {
-          <li
+          <div
             class="grid aspect-square place-items-center rounded-full border-2 font-semibold"
             [class]="
               slot.isPrize ? 'border-accent text-text' : 'border-dashed border-muted text-muted'
@@ -47,10 +47,10 @@ import { Component, computed, input } from '@angular/core';
             } @else {
               {{ slot.number }}
             }
-          </li>
+          </div>
         }
       }
-    </ul>
+    </div>
   `,
   styles: `
     /* Cada sello nuevo cae sobre la tarjeta. */

@@ -1,7 +1,7 @@
 <header class="bg-primary px-6 py-4 text-primary-contrast">
   <div class="mx-auto max-w-md">
     <a routerLink="/wallet" class="inline-block py-2 font-semibold underline">Inicio</a>
-    <h1 class="text-2xl font-bold text-balance break-words">
+    <h1 class="text-2xl font-bold text-balance wrap-anywhere">
       Sellos y premios de {{ business().name }}
     </h1>
   </div>
@@ -16,7 +16,7 @@
     </p>
   } @else if (result(); as done) {
     <section role="status" class="grid gap-4 rounded-2xl bg-surface p-5">
-      <h2 class="text-2xl font-bold text-balance break-words">
+      <h2 class="text-2xl font-bold text-balance wrap-anywhere">
         {{ stampsText(done.given) }} para {{ done.customerName || 'tu cliente' }}
       </h2>
       @if (done.rewardsIssued) {
@@ -38,7 +38,7 @@
   } @else if (selected(); as customer) {
     <section class="grid gap-5 rounded-2xl bg-surface p-5">
       <div>
-        <h2 class="text-2xl font-bold break-words">{{ customer.name || 'Cliente nuevo' }}</h2>
+        <h2 class="text-2xl font-bold wrap-anywhere">{{ customer.name || 'Cliente nuevo' }}</h2>
         <p class="text-muted">
           @if (customer.isNew) {
             Código {{ shortCode(customer.code) }}. Al darle su sello quedará en tu lista de
@@ -132,7 +132,7 @@
               (click)="select(customer)"
             >
               <span class="min-w-0">
-                <strong class="block break-words">{{ customer.name || 'Sin nombre' }}</strong>
+                <strong class="block wrap-anywhere">{{ customer.name || 'Sin nombre' }}</strong>
                 <span class="text-sm text-muted">{{ shortCode(customer.code) }}</span>
               </span>
               <span class="shrink-0">

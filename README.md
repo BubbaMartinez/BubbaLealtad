@@ -31,6 +31,7 @@ Abre <http://localhost:4200>. Verás la portada de la app.
    4. `20261223000004_storage.sql`
    5. `20261223000005_onboarding.sql`
    6. `20261224000006_metrics.sql`
+   7. `20261225000007_no_passwords.sql`
 3. En el mismo editor ejecuta `supabase/tests/matriz_rls.sql`. Debe terminar con una tabla donde todo dice `OK`. Borra sus propios datos de prueba.
 4. Si usas otro proyecto de Supabase, en su configuración de API copia la **URL** y la llave pública (**anon** o **publishable**) en `src/environments/environment.ts` y `src/environments/environment.development.ts`.
 
@@ -96,4 +97,5 @@ La liga del negocio no se puede cambiar ahí, porque va dentro del QR.
 - [Base de datos y seguridad](docs/02-base-de-datos.md)
 - [Bitácora](docs/03-bitacora.md)
 - [Publicación en Cloudflare](docs/05-publicacion.md)
+- [Auditoría de seguridad, celulares y velocidad](docs/06-auditoria.md)
 - [Inicio de sesión: configuración de correo y Google](docs/04-inicio-de-sesion.md)

@@ -59,6 +59,7 @@ declare
   clienta  constant uuid := '00000000-0000-4000-a000-0000000000c1';
   nuevo    constant uuid := '00000000-0000-4000-a000-0000000000c2';
   dueno_c  constant uuid := '00000000-0000-4000-a000-0000000000d1';
+  con_clave constant uuid := '00000000-0000-4000-a000-0000000000d2';
   super    constant uuid := '00000000-0000-4000-a000-0000000000f1';
   neg_a    constant uuid := '00000000-0000-4000-b000-00000000000a';
   neg_b    constant uuid := '00000000-0000-4000-b000-00000000000b';
@@ -304,6 +305,12 @@ begin
     values ('Queda vinculado en el acto', 'matriz-prueba-c owner, matriz-prueba-d owner', dato);
   perform pg_temp.prueba('Super admin ve la lista con el correo del dueño', super,
     $q$select 1 from public.list_businesses() where slug like 'matriz-prueba-%' and owner_email = 'matriz-d1@example.com' and not owner_pending$q$, '2 filas');
+
+  insert into auth.users (id, email, encrypted_password) values (con_clave, 'matriz-d2@example.com', 'x');
+  update auth.users set encrypted_password = 'y' where id = con_clave;
+  select count(*)::text into dato from auth.users where id = con_clave and encrypted_password is not null;
+  insert into matriz (caso, esperado, obtenido)
+    values ('Ninguna cuenta conserva una contraseña', '0', dato);
 
   select count(*)::text into dato from pg_class
     where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity;

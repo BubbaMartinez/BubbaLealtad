@@ -20,8 +20,8 @@ import { Announcement, ANNOUNCEMENT_CATEGORIES } from '../../core/models/announc
       </span>
       <span class="text-muted">{{ when() }}</span>
     </p>
-    <h2 class="text-xl font-bold text-balance break-words">{{ promo().title }}</h2>
-    <p class="break-words whitespace-pre-line">{{ promo().body }}</p>
+    <h2 class="text-xl font-bold text-balance wrap-anywhere">{{ promo().title }}</h2>
+    <p class="wrap-anywhere whitespace-pre-line">{{ promo().body }}</p>
     <ng-content />
   `,
 })

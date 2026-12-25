@@ -13,11 +13,11 @@ import { alreadyRedeemed, redeemErrorMessage } from './redeem-error-message';
     @if (result(); as done) {
       <section role="status" class="grid gap-3 rounded-2xl bg-surface p-5">
         <h2 class="text-2xl font-bold">Premio canjeado</h2>
-        <p class="rounded-xl bg-accent p-4 font-bold break-words text-accent-contrast">
+        <p class="rounded-xl bg-accent p-4 font-bold wrap-anywhere text-accent-contrast">
           Entrega: {{ done.rewardTitle }}
         </p>
         @if (done.customerName) {
-          <p class="break-words">Para {{ done.customerName }}</p>
+          <p class="wrap-anywhere">Para {{ done.customerName }}</p>
         }
       </section>
       <button type="button" class="btn btn-primary" (click)="closed.emit()">
@@ -28,7 +28,7 @@ import { alreadyRedeemed, redeemErrorMessage } from './redeem-error-message';
     } @else {
       <section class="grid gap-4 rounded-2xl bg-surface p-5">
         <div>
-          <h2 class="text-2xl font-bold text-balance break-words">
+          <h2 class="text-2xl font-bold text-balance wrap-anywhere">
             {{ found()?.title ?? 'Canjear premio' }}
           </h2>
           <p class="text-muted">Cupón {{ shortCode() }}</p>

@@ -56,7 +56,7 @@
           (change)="setSlug(slug.value); slug.value = form().slug"
         />
       </label>
-      <p id="slug-hint" class="text-sm break-words text-muted">
+      <p id="slug-hint" class="text-sm wrap-anywhere text-muted">
         Su dirección será {{ host }}/{{ form().slug || 'mi-negocio' }}. Va dentro del QR, así que no
         conviene cambiarla después de imprimirlo.
       </p>
